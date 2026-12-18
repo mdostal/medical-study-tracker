@@ -238,7 +238,6 @@ body:has(dialog[open]) {overflow:hidden;}
   .directory td:nth-child(2)::before {content:"Hub · ";}
 }
 @media (max-width:760px) {
-  .destinations a:nth-child(n+4) {display:none;}
   .masthead nav {row-gap:0;}
   .workspace-heading .toolbar {width:100%;display:grid;grid-template-columns:repeat(4,auto);gap:5px;}
   .workspace-heading .action {font-size:13px; padding-inline:5px;}
