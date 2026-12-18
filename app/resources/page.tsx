@@ -24,7 +24,7 @@ const NETWORKS = (networksData.networks ?? []) as NetworkEntry[];
 
 export default function ResourcesPage() {
   return (
-    <main className="mx-auto max-w-[1100px] space-y-8 px-4 py-10 sm:px-6">
+    <main className="shell reading space-y-6">
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Resources</h1>
         <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
@@ -54,7 +54,7 @@ export default function ResourcesPage() {
             href="/chase"
             className="underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground"
           >
-            chase pipeline
+            application list
           </Link>
           . On top of that, anyone can submit a correction
           with no account required — those build confidence automatically as
@@ -64,7 +64,7 @@ export default function ResourcesPage() {
             href="/about"
             className="underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground"
           >
-            About
+            Method
           </Link>{" "}
           for the full ranking methodology.
         </p>
@@ -147,7 +147,7 @@ export default function ResourcesPage() {
           </li>
           <li>
             <a
-              href="http://jalr.proboards.com/"
+              href="https://jalr.proboards.com/"
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground"

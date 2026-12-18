@@ -1,39 +1,33 @@
 "use client";
 
 import { useState } from "react";
+import { Check, Share2 } from "lucide-react";
 import type { PersistedState } from "@/lib/types";
-import { buildShareUrl } from "@/lib/share-link";
-import { Button } from "@/components/ui/button";
+import { profileLink } from "@/lib/share-link";
+import { ToolDialog } from "./tool-dialog";
 
-// "Share this view" action — design-discussion.md §9.3. Encodes the current
-// Profile/Assumptions + sort order into a URL and copies it to the
-// clipboard, so a visitor can send someone else their exact ranked view
-// without either party having an account or any server round-trip.
 export function ShareButton({ state }: { state: PersistedState }) {
   const [copied, setCopied] = useState(false);
-
-  const handleShare = async () => {
-    const base = `${window.location.origin}${window.location.pathname}`;
-    const url = buildShareUrl(base, state);
+  async function handleShare() {
+    const url = profileLink(window.location.origin + window.location.pathname, state);
     try {
       await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard API can be unavailable (older browsers, insecure
-      // context) — fall back to a prompt so the link is still obtainable.
-      window.prompt("Copy this link:", url);
+      window.prompt("Copy this private link", url);
     }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-  };
+  }
 
   return (
-    <Button
-      variant="outline"
-      size="sm"
-      onClick={handleShare}
-      className="font-mono text-[0.68rem]"
-    >
-      {copied ? "link copied" : "share this view"}
-    </Button>
+    <ToolDialog title="Share your ranking settings?" trigger={<><Share2 /> Share</>}>
+      <div className="space-y-4">
+        <p>Anyone with this link can read your health profile, home base, care settings, weights and ranking order. The link is readable and may remain in browser history.</p>
+        <p>Personal listings, application records and call notes stay on this device. Only send the link to someone you trust.</p>
+        <button className="action primary" onClick={handleShare} aria-live="polite">
+          {copied ? <><Check /> Link copied</> : "Copy private link"}
+        </button>
+      </div>
+    </ToolDialog>
   );
 }

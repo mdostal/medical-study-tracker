@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { ScoredStudy } from "@/lib/types";
+import type { Application, ScoredStudy } from "@/lib/types";
+import Link from "next/link";
+import { ChevronDown, List, Table2, SlidersHorizontal, Bookmark, Check } from "lucide-react";
+import { trackStudy } from "@/lib/application-store";
 import { isEligible } from "@/lib/scoring";
 import { fmtGross, fmtPerDay, fmtPerMonth, fmtUSD } from "@/lib/format";
 import {
@@ -80,9 +83,9 @@ export function sortEligible(list: ScoredStudy[], key: SortKey): ScoredStudy[] {
 }
 
 const FEASIBILITY_CLASS: Record<string, string> = {
-  EASY: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
-  MODERATE: "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-  HARD: "bg-red-500/15 text-red-700 dark:text-red-400",
+  EASY: "bg-emerald-500/15 text-primary",
+  MODERATE: "bg-amber-500/15 text-[var(--warning)]",
+  HARD: "bg-red-500/15 text-destructive",
   BLOCKED: "bg-muted text-muted-foreground",
 };
 
@@ -90,7 +93,7 @@ function FeasibilityBadge({ feasibility }: { feasibility: string }) {
   return (
     <span
       className={cn(
-        "inline-block rounded px-1.5 py-0.5 font-mono text-[0.62rem] font-bold uppercase tracking-wide",
+        "inline-block rounded px-1.5 py-0.5 font-mono text-[0.8125rem] font-bold uppercase tracking-wide",
         FEASIBILITY_CLASS[feasibility] ?? FEASIBILITY_CLASS.BLOCKED
       )}
     >
@@ -101,7 +104,7 @@ function FeasibilityBadge({ feasibility }: { feasibility: string }) {
 
 function FlagBadge({ children }: { children: React.ReactNode }) {
   return (
-    <span className="inline-block rounded border border-amber-600/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[0.6rem] text-amber-700 dark:text-amber-400">
+    <span className="inline-block rounded border border-amber-600/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] text-[var(--warning)]">
       {children}
     </span>
   );
@@ -117,10 +120,10 @@ function FitBadge({ viaSwing }: { viaSwing: boolean }) {
   return (
     <span
       className={cn(
-        "inline-block rounded border px-1.5 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-wide",
+        "inline-block rounded border px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide",
         viaSwing
-          ? "border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-400"
-          : "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+          ? "border-amber-600/40 bg-amber-500/10 text-[var(--warning)]"
+          : "border-emerald-600/40 bg-emerald-500/10 text-primary",
       )}
     >
       {viaSwing ? "within your ± swing" : "within your current BMI"}
@@ -139,8 +142,7 @@ function FitBadge({ viaSwing }: { viaSwing: boolean }) {
 // itself has one, a small, honestly-labeled "network info" pointer that is never presented as if
 // it opens this specific study.
 function studyLinkHref(s: ScoredStudy): string | undefined {
-  const href = s.source_url ?? s.apply_url;
-  return isSafeHttpUrl(href) ? href : undefined;
+  return isSafeHttpUrl(s.source_url) ? s.source_url : isSafeHttpUrl(s.apply_url) ? s.apply_url : undefined;
 }
 
 function telHref(phone: string): string {
@@ -151,13 +153,13 @@ function CallToApplyBadge({ phone, networkUrl }: { phone?: string; networkUrl?: 
   if (!phone && !networkUrl) return null;
   return (
     <div className="mt-1 flex flex-col items-start gap-0.5">
-      <span className="inline-block rounded border border-sky-600/40 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">
+      <span className="inline-block rounded border border-sky-600/40 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide text-primary">
         call to apply
       </span>
       {phone && (
         <a
           href={telHref(phone)}
-          className="font-mono text-[0.68rem] font-semibold text-foreground underline decoration-sky-600/40 underline-offset-2 hover:decoration-foreground"
+          className="font-mono text-[0.8125rem] font-semibold text-foreground underline decoration-sky-600/40 underline-offset-2 hover:decoration-foreground"
         >
           {phone}
         </a>
@@ -168,7 +170,7 @@ function CallToApplyBadge({ phone, networkUrl }: { phone?: string; networkUrl?: 
           target="_blank"
           rel="noopener noreferrer"
           title="The network's general/homepage or search page -- not a page for this specific study."
-          className="font-mono text-[0.58rem] text-muted-foreground underline decoration-dotted hover:text-foreground"
+          className="font-mono text-[0.8125rem] text-muted-foreground underline decoration-dotted hover:text-foreground"
         >
           network info (not a study page) &rarr;
         </a>
@@ -183,7 +185,7 @@ function CallToApplyBadge({ phone, networkUrl }: { phone?: string; networkUrl?: 
 // everything else renders identically to a seed-data row.
 function UserAddedBadge() {
   return (
-    <span className="inline-block rounded border border-sky-600/40 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">
+    <span className="inline-block rounded border border-sky-600/40 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide text-primary">
       unverified · you added this
     </span>
   );
@@ -204,7 +206,7 @@ function CommunityBadge({ consensus }: { consensus: CommunityFieldConsensus | un
     return (
       <span
         title={`${consensus.confidence} independent community reports agree on this value.`}
-        className="inline-flex items-center gap-1 rounded border border-emerald-600/40 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[0.58rem] font-semibold text-emerald-700 dark:text-emerald-400"
+        className="inline-flex items-center gap-1 rounded border border-emerald-600/40 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold text-primary"
       >
         ✓ community {formatCorrectionValue(consensus.field, v.value)} · {consensus.confidence} reports
       </span>
@@ -218,7 +220,7 @@ function CommunityBadge({ consensus }: { consensus: CommunityFieldConsensus | un
     return (
       <span
         title={`Disputed -- conflicting community reports: ${detail}. Never silently resolved to one value.`}
-        className="inline-flex items-center gap-1 rounded border border-red-600/40 bg-red-500/10 px-1.5 py-0.5 font-mono text-[0.58rem] font-semibold text-red-700 dark:text-red-400"
+        className="inline-flex items-center gap-1 rounded border border-red-600/40 bg-red-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold text-destructive"
       >
         ⚠ disputed: {detail}
       </span>
@@ -231,7 +233,7 @@ function CommunityBadge({ consensus }: { consensus: CommunityFieldConsensus | un
   return (
     <span
       title="Only one community report so far -- not yet confirmed (needs a 2nd independent agreeing report)."
-      className="inline-flex items-center gap-1 rounded border border-sky-600/40 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.58rem] text-sky-700 dark:text-sky-400"
+      className="inline-flex items-center gap-1 rounded border border-sky-600/40 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] text-primary"
     >
       1 report (unverified): {formatCorrectionValue(consensus.field, v.value)}
     </span>
@@ -249,13 +251,15 @@ function CorrectionTrigger({ studyId, network }: { studyId: string; network: str
     <div>
       <button
         type="button"
+        aria-expanded={open}
+        aria-label={`${open ? "Cancel" : "Report"} a correction for ${studyId}`}
         onClick={() => setOpen((o) => !o)}
-        className="font-mono text-[0.58rem] text-muted-foreground underline decoration-dotted hover:text-foreground"
+        className="font-mono text-[0.8125rem] text-muted-foreground underline decoration-dotted hover:text-foreground"
       >
         {open ? "cancel" : "report a correction"}
       </button>
       {open && (
-        <div className="mt-2 w-[340px] max-w-[90vw]">
+        <div className="mt-2 w-full min-w-0 whitespace-normal">
           <CorrectionForm studyId={studyId} studyLabel={network} onClose={() => setOpen(false)} />
         </div>
       )}
@@ -267,8 +271,8 @@ function TripBadge({ drivable }: { drivable: boolean }) {
   return (
     <span
       className={cn(
-        "font-mono text-[0.62rem]",
-        drivable ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
+        "font-mono text-[0.8125rem]",
+        drivable ? "text-primary" : "text-muted-foreground"
       )}
     >
       {drivable ? "drive" : "fly"}
@@ -333,7 +337,7 @@ function buildColumnRender(
           ) : (
             <span className="font-medium">{s.id}</span>
           )}
-          <div className="font-mono text-[0.62rem] text-muted-foreground">
+          <div className="font-mono text-[0.8125rem] text-muted-foreground">
             {s.network} · {s.city}, {s.state}
             {s.hub ? ` · ${s.hub}` : ""}
           </div>
@@ -370,7 +374,7 @@ function buildColumnRender(
       return (
         <>
           <div>
-            {s.payout.type} · {s.settle_days}d
+            {s.payout.type.replaceAll("_", " ")} · {s.settle_days}d
           </div>
           {s.payout_unconfirmed && !supersedesFlag && <FlagBadge>confirm on call</FlagBadge>}
           {consensus && (
@@ -390,7 +394,7 @@ function buildColumnRender(
         <div className="flex flex-col items-end gap-1">
           <span>
             {s.nights_estimated ? "~" : ""}
-            {s.inpatient_nights}
+            {s.inpatient_nights ?? "Unknown"}
           </span>
           {consensus && <CommunityBadge consensus={consensus} />}
         </div>
@@ -430,7 +434,7 @@ function buildColumnRender(
   net_cash: {
     align: "right",
     render: (s) => (
-      <span className="font-bold text-emerald-700 dark:text-emerald-400">{fmtUSD(s.net_cash)}</span>
+      <span className="font-bold text-primary">{fmtUSD(s.net_cash)}</span>
     ),
   },
   velocity: {
@@ -469,14 +473,14 @@ function buildColumnRender(
   },
   apply: {
     render: (s) => {
-      const link = studyLinkHref(s);
+      const link = isSafeHttpUrl(s.apply_url) ? s.apply_url : studyLinkHref(s);
       if (link) {
         return (
           <a
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded border border-emerald-600/40 px-1.5 py-0.5 font-mono text-[0.62rem] text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400"
+            className="rounded border border-emerald-600/40 px-1.5 py-0.5 font-mono text-[0.8125rem] text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400"
           >
             {s.apply_url ? "apply" : "source"}&nbsp;&rarr;
           </a>
@@ -488,7 +492,7 @@ function buildColumnRender(
         return (
           <a
             href={telHref(s.phone)}
-            className="rounded border border-sky-600/40 px-1.5 py-0.5 font-mono text-[0.62rem] text-sky-700 hover:bg-sky-500/10 dark:text-sky-400"
+            className="rounded border border-sky-600/40 px-1.5 py-0.5 font-mono text-[0.8125rem] text-sky-700 hover:bg-sky-500/10 dark:text-sky-400"
           >
             call&nbsp;&rarr;
           </a>
@@ -539,13 +543,13 @@ function FilterSelect<T extends string>({
 }) {
   return (
     <label className="flex flex-col gap-0.5">
-      <span className="font-mono text-[0.58rem] uppercase tracking-wide text-muted-foreground">
+      <span className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
         {label}
       </span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value as T | "all")}
-        className="rounded-md border bg-background px-1.5 py-1 font-mono text-[0.68rem] text-foreground"
+        className="rounded-md border bg-background px-1.5 py-1 font-mono text-[0.8125rem] text-foreground"
       >
         <option value="all">all</option>
         {options.map((opt) => (
@@ -564,7 +568,12 @@ export function RankedTable({
   profile,
   maxAwayNights,
   communityOverlay = null,
+  example, sortKey, onSort, applications,
 }: {
+  example: boolean;
+  sortKey: SortKey;
+  onSort: (sort: SortKey) => void;
+  applications: Record<string, Application>;
   eligible: ScoredStudy[];
   blocked: ScoredStudy[];
   profile: Profile;
@@ -597,7 +606,22 @@ export function RankedTable({
   // persisted, so the table always starts at the existing default
   // experience (all rows, composite-score order) on a fresh load per this
   // story's acceptance criteria.
-  const [filters, setFilters] = useState<TableFilters>(DEFAULT_FILTERS);
+  const [filters, updateFilters] = useState<TableFilters>(DEFAULT_FILTERS);
+  const [table, setTable] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [page, setPage] = useState(0);
+  const [excludedPage, setExcludedPage] = useState(0);
+  const [message, setMessage] = useState("");
+  function setFilters(next: React.SetStateAction<TableFilters>) {
+    updateFilters(next);
+    setPage(0);
+    setExcludedPage(0);
+  }
+  function track(study: ScoredStudy) {
+    setMessage(trackStudy(study)
+      ? `${study.id} saved to Applications on this device.`
+      : "Unable to save. Enable browser storage and try again.");
+  }
   const [tableSort, setTableSort] = useState<TableSort | null>(null);
 
   // Per-study status (components/status-pill.tsx), needed here only to
@@ -654,6 +678,7 @@ export function RankedTable({
 
   function handleHeaderClick(id: ColumnId) {
     if (!isSortableColumn(id)) return;
+    setPage(0);
     setTableSort((current) => {
       if (!current || current.column !== id) return { column: id, dir: "asc" };
       if (current.dir === "asc") return { column: id, dir: "desc" };
@@ -662,11 +687,50 @@ export function RankedTable({
   }
 
   const filtersActive = !isDefaultFilters(filters);
+  const matches = pageSlice(filteredEligible, page);
+  const excluded = pageSlice(filteredBlocked, excludedPage);
+  const lead = filteredEligible[0];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border bg-card p-3">
-        <div className="flex flex-wrap items-end gap-3">
+    <div className="rankings">
+      <div className="ranking-context">
+        <span>{example ? "Example profile" : "Personal profile"}</span>
+        <span>Saved in this browser · No account</span>
+        <Link href="/about">How rankings work</Link>
+      </div>
+      {lead && <LeadStudy study={lead} />}
+      <header className="results-header">
+        <h2 aria-live="polite">
+          {showEligibleSection ? `${filteredEligible.length} potential ${filteredEligible.length === 1 ? "match" : "matches"}` : "Excluded studies"}
+          <span className="sr-only">Sorted by {tableSort ? LABEL_BY_ID[tableSort.column] + " " + tableSort.dir : SORT_OPTIONS.find(o=>o.key === sortKey)?.label}</span>
+        </h2>
+        <div className="toolbar">
+          <label className="sort">Rank by
+            <select value={tableSort ? "column" : sortKey} onChange={(e) => {
+              onSort(e.target.value as SortKey);
+              setTableSort(null);
+              setPage(0);
+            }}>
+              {tableSort && <option value="column" disabled>{LABEL_BY_ID[tableSort.column]} {tableSort.dir === "asc" ? "↑" : "↓"}</option>}
+              {SORT_OPTIONS.map(({key,label}) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>
+          <button className="action" aria-expanded={filterOpen} onClick={() => setFilterOpen(!filterOpen)}>
+            <SlidersHorizontal/> Filters{filtersActive ? " on" : ""}
+          </button>
+          <button className="action" onClick={() => {setTable(!table);setTableSort(null);}}>
+            {table ? <><List/> List</> : <><Table2/> Table</>}
+          </button>
+          {table && (        <ColumnConfigMenu
+          config={columnConfig}
+          onChange={(config) => {setColumnConfig(config); if (tableSort && !config.some(c => c.id === tableSort.column && c.visible)) setTableSort(null);}}
+          onReset={() => setColumnConfig(DEFAULT_COLUMN_CONFIG)}
+        />
+)}
+        </div>
+      </header>
+      {filterOpen && (
+        <div className="filter-bar flex flex-wrap items-end gap-3">
           <FilterSelect
             label="Hub"
             value={filters.hub}
@@ -702,25 +766,24 @@ export function RankedTable({
             <button
               type="button"
               onClick={() => setFilters(DEFAULT_FILTERS)}
-              className="self-end pb-1.5 font-mono text-[0.62rem] text-muted-foreground underline decoration-dotted hover:text-foreground"
+              className="self-end pb-1.5 font-mono text-[0.8125rem] text-muted-foreground underline decoration-dotted hover:text-foreground"
             >
               clear filters
             </button>
           )}
         </div>
-        <ColumnConfigMenu
-          config={columnConfig}
-          onChange={setColumnConfig}
-          onReset={() => setColumnConfig(DEFAULT_COLUMN_CONFIG)}
-        />
-      </div>
-
-      <section>
-        <h2 className="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          You qualify — ranked by net value
-        </h2>
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <Table className="min-w-[1500px] text-[0.78rem]">
+      )}
+      <p role="status">{message}</p>
+      {showEligibleSection && <section aria-label="Study results">
+        {!matches.items.length ? <div className="empty">
+          <h3>{filtersActive ? "No studies match these filters" : "No potential matches"}</h3>
+          {filtersActive ? <button className="action" onClick={() => setFilters(DEFAULT_FILTERS)}>Clear filters</button> :
+            <p>Check your profile and nights away, or review the exclusions below.</p>}
+        </div> : table ? (
+        <div className="rounded-xl border bg-card">
+          <p className="p-3 text-sm text-muted-foreground">Scroll across for all fields. Select a column heading to sort, reverse or clear.</p>
+          <Table className="text-sm">
+            <caption className="sr-only">Ranked studies and estimated returns</caption>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 {visibleColumns.map((col) => {
@@ -730,8 +793,10 @@ export function RankedTable({
                   return (
                     <TableHead
                       key={col.id}
+                      scope="col"
+                      aria-sort={active ? tableSort?.dir === "asc" ? "ascending" : "descending" : undefined}
                       className={cn(
-                        "font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground",
+                        "font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground",
                         align === "right" && "text-right",
                         col.id === "flags" && "whitespace-normal",
                       )}
@@ -757,7 +822,7 @@ export function RankedTable({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredEligible.map((s, i) => (
+              {matches.items.map((s, i) => (
                 <TableRow
                   key={s.id}
                   className={cn(
@@ -776,101 +841,102 @@ export function RankedTable({
                           col.id === "flags" && "whitespace-normal",
                         )}
                       >
-                        {COLUMN_RENDER[col.id].render(s, i)}
+                        {COLUMN_RENDER[col.id].render(s, matches.start + i)}
                       </TableCell>
                     );
                   })}
                 </TableRow>
               ))}
-              {filteredEligible.length === 0 && (
-                <TableRow>
-                  <TableCell
-                    colSpan={Math.max(visibleColumns.length, 1)}
-                    className="py-6 text-center text-muted-foreground"
-                  >
-                    {eligible.length === 0
-                      ? "No eligible studies for the current profile and assumptions."
-                      : "No studies match the current filters."}
-                  </TableCell>
-                </TableRow>
-              )}
             </TableBody>
           </Table>
-        </div>
-      </section>
-
-      <section>
-        <h2 className="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Doesn&apos;t apply — eligibility / feasibility gate
-        </h2>
-        <div className="overflow-x-auto rounded-xl border bg-card">
-          <Table className="min-w-[700px] text-[0.78rem]">
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
-                  Study
-                </TableHead>
-                <TableHead className="text-right font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
-                  Gross
-                </TableHead>
-                <TableHead className="font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
-                  Location
-                </TableHead>
-                <TableHead className="font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
-                  Why
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredBlocked.map((s) => (
-                <TableRow key={s.id} className="opacity-60 hover:opacity-100">
-                  <TableCell className="font-medium">
-                    {studyLinkHref(s) ? (
-                      <a
-                        href={studyLinkHref(s)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline decoration-muted-foreground/40 underline-offset-2"
-                      >
-                        {s.id}
-                      </a>
-                    ) : (
-                      s.id
-                    )}
-                    <div className="font-mono text-[0.62rem] text-muted-foreground">
-                      {s.network}
+        </div>) : (
+          <ol className="study-list" start={matches.start + 1}>
+            {matches.items.map((study, index) => {
+              const position = matches.start + index;
+              const tracked = !!applications[study.id];
+              return <li key={study.id}>
+                <details className="study">
+                  <summary>
+                    <span className="rank">{String(position + 1).padStart(2, "0")}</span>
+                    <span className="identity">
+                      <strong>{study.network}</strong>
+                      <span>{study.city}, {study.state} · {study.id}</span>
+                      {study.user_added && <UserAddedBadge/>}
+                      {study.via_swing && <FitBadge viaSwing />}
+                    </span>
+                    <span className="amount"><small>Net kept</small><strong>{fmtUSD(study.net_cash)}</strong></span>
+                    <span><small>Velocity</small>{fmtPerMonth(study.cash_velocity)}</span>
+                    <span><small>Downtime</small>{fmtPerDay(study.downtime_rate)}</span>
+                    <span><small>Stay</small>{study.nights_estimated ? "~" : ""}{study.inpatient_nights == null ? "Unknown" : study.inpatient_nights + " nights"}</span>
+                    <span className="expand">{tracked && <Check aria-label="Tracked"/>} Details <ChevronDown/></span>
+                  </summary>
+                  <div className="breakdown">
+                    <dl>
+                      {(["gross", "travel", "childcare", "trips", "nights", "payout", "feasibility", "status"] as const).map(id =>
+                        <div key={id}><dt>{id === "childcare" ? "Backup care" : id === "status" ? "Quick status" : LABEL_BY_ID[id]}</dt>
+                          <dd>{COLUMN_RENDER[id].render(study, position)}</dd></div>)}
+                    </dl>
+                    {COLUMN_RENDER.flags.render(study, position)}
+                    <CommunityBadge consensus={getFieldConsensus(communityOverlay,study.id,"bmi_range")}/>
+                    <div className="toolbar">
+                      {tracked ? <Link className="action primary" href="/chase">View applications</Link> :
+                        <button className="action primary" onClick={() => track(study)}><Bookmark/> Track application</button>}
+                      {COLUMN_RENDER.apply.render(study, position)}
+                      {study.phone && <a className="action" href={telHref(study.phone)}>{study.phone}</a>}
+                      {!studyLinkHref(study) && isSafeHttpUrl(study.network_url) && <a className="action" href={study.network_url} rel="noreferrer" target="_blank">Network info</a>}
                     </div>
-                    {!studyLinkHref(s) && <CallToApplyBadge phone={s.phone} networkUrl={s.network_url} />}
-                    {s.user_added && (
-                      <div className="mt-1">
-                        <UserAddedBadge />
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right font-mono tabular-nums">
-                    {fmtGross(s.pay_gross, s.currency)}
-                  </TableCell>
-                  <TableCell className="font-mono text-[0.68rem] text-muted-foreground">
-                    {s.city}, {s.state}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {reasonFor(s, profile, maxAwayNights)}
-                  </TableCell>
-                </TableRow>
-              ))}
-              {filteredBlocked.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={4} className="py-6 text-center text-muted-foreground">
-                    {blocked.length === 0
-                      ? "Nothing excluded for the current profile."
-                      : "No excluded studies match the current filters."}
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </section>
+                    <CorrectionTrigger studyId={study.id} network={study.network} />
+                  </div>
+                </details>
+              </li>;
+            })}
+          </ol>
+        )}
+        <Pager slice={matches} onChange={setPage} name="matches" />
+      </section>}
+      {showBlockedSection && <details className="exclusions" open={!showEligibleSection || !filteredEligible.length}>
+        <summary>Excluded studies ({filteredBlocked.length}) · See reasons</summary>
+        {excluded.items.map(study => <div key={study.id}>
+          <div><strong>{study.network} · {study.id}</strong><p>{study.city}, {study.state} · {fmtGross(study.pay_gross, study.currency)}</p>
+            {study.user_added && <UserAddedBadge/>}
+          </div>
+          <p>{reasonFor(study, profile, maxAwayNights)}</p>
+          {studyLinkHref(study) ? <a href={studyLinkHref(study)} target="_blank" rel="noreferrer">Source ↗</a> : <CallToApplyBadge phone={study.phone} networkUrl={study.network_url}/>}
+        </div>)}
+        {!filteredBlocked.length && <p>No exclusions in this view.</p>}
+        <Pager slice={excluded} onChange={setExcludedPage} name="exclusions" />
+      </details>}
     </div>
   );
+}
+
+function pageSlice(rows: ScoredStudy[], requested: number) {
+  const size = 8;
+  const pages = Math.ceil(rows.length / size);
+  const page = Math.max(0, Math.min(pages - 1, requested));
+  const start = page * size;
+  return {items: rows.slice(start, start + size), page, pages, start};
+}
+
+function Pager({slice, onChange, name}: {slice: ReturnType<typeof pageSlice>; onChange: (page: number) => void; name: string}) {
+  if (slice.pages <= 1) return null;
+  return <nav aria-label={name} className="pager">
+    <button className="action" disabled={!slice.page} onClick={() => onChange(slice.page - 1)}>Previous</button>
+    <span aria-live="polite">{slice.page + 1} of {slice.pages}</span>
+    <button className="action" disabled={slice.page + 1 === slice.pages} onClick={() => onChange(slice.page + 1)}>Next</button>
+  </nav>;
+}
+
+function LeadStudy({study}: {study: ScoredStudy}) {
+  return <section className="lead-study" aria-label="First ranked study">
+    <div>
+      <p className="eyebrow">Top result · {study.id}</p>
+      <h2>{study.network}</h2>
+      <p>{study.city}, {study.state} · {study.settle_days} days to payment{study.payout_unconfirmed && " (estimated)"}</p>
+    </div>
+    <div className="net">
+      <p>Estimated net kept</p><strong>{fmtUSD(study.net_cash)}</strong>
+      <p>{fmtUSD(study.pay_usd)} gross − {fmtUSD(study.travel_cost)} travel − {fmtUSD(study.backup_care_cost)} care</p>
+    </div>
+  </section>;
 }

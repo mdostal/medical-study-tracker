@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reconcileNetwork } from "../../scripts/pull-studies.mjs";
 
 // Loose local shape -- reconcileNetwork() lives in a framework-free .mjs puller and works on
@@ -15,6 +15,12 @@ type StudyLike = { id: string; status?: string; archived_on?: string; [key: stri
 // against a fixed clock (no real Date.now() dependency) so they're deterministic.
 describe("reconcileNetwork", () => {
   const TODAY = "2026-08-16";
+
+  // todayISO timestamps new archives, but the retention check reads Date.now().
+  beforeEach(() => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse(TODAY + "T00:00:00Z"));
+  });
+  afterEach(() => { vi.restoreAllMocks(); });
 
   it("keeps a study present in the fresh pull as-is, ignoring any prior row for the same id", () => {
     const fresh = [{ id: "1", status: "enrolling now", pay_gross: 5000 }];

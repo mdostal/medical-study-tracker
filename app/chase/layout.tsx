@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 // files use, e.g. this repo's root app/layout.tsx (server, metadata) wrapping
 // app/page.tsx (client, "use client").
 export const metadata: Metadata = {
-  title: "Chase pipeline — Medical Study Tracker",
+  title: "Applications — Medical Study Tracker",
   description:
     "Where each application actually is right now and what to do next -- status, tap-to-call, business hours, and the call-log detail behind it.",
 };

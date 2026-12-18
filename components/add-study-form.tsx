@@ -68,7 +68,6 @@ function makeStudyId(network: string, url: string): string {
 }
 
 export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
-  const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [looking, setLooking] = useState(false);
   const [lookupMessage, setLookupMessage] = useState<string | null>(null);
@@ -89,7 +88,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
     }
     setLooking(true);
     try {
-      const res = await fetch("/api/pull-study", {
+      const res = await fetch("/study-tracker/api/pull-study", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: url.trim() }),
@@ -158,79 +157,50 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
     onAdd(study);
     setAddedMessage(`Added "${study.network}" to your list — it only lives in your own browser.`);
     reset();
-    setOpen(false);
-  }
 
-  if (!open) {
-    return (
-      <div className="flex items-center justify-between rounded-xl border bg-card p-3">
-        <p className="text-xs text-muted-foreground">
-          Got a referral link from a friend?{" "}
-          <span className="text-foreground">Add it to your own view</span> — never sent to any server.
-        </p>
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)} className="font-mono text-[0.68rem]">
-          + add study by URL
-        </Button>
-      </div>
-    );
   }
 
   return (
-    <div className="space-y-4 rounded-xl border bg-card p-4">
-      <div className="flex items-center justify-between">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Add a study by URL
-        </h2>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            reset();
-            setOpen(false);
-          }}
-          className="font-mono text-[0.68rem]"
-        >
-          cancel
-        </Button>
-      </div>
+    <div className="space-y-4">
+      <p>Look up a public listing or enter details manually. Lookup sends the URL to our server. Leave out personal referral codes and private links.</p>
 
       <div className="flex flex-wrap items-end gap-2">
-        <div className="flex min-w-[280px] flex-1 flex-col gap-1">
-          <Label className="font-mono text-[0.58rem] uppercase tracking-wide text-muted-foreground">
+        <div className="flex min-w-[min(100%,240px)] flex-1 flex-col gap-1">
+          <Label htmlFor="listing-url" className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
             Study URL
           </Label>
           <Input
-            type="url"
+            type="url" id="listing-url"
             placeholder="https://example-network.com/studies/123"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
           />
         </div>
-        <Button size="sm" onClick={lookUp} disabled={looking} className="font-mono text-[0.68rem]">
+        <Button size="sm" onClick={lookUp} disabled={looking} className="font-mono text-[0.8125rem]">
           {looking ? "looking up…" : "look up"}
         </Button>
         <Button
           variant="outline"
           size="sm"
-          onClick={() => setShowForm(true)}
-          className="font-mono text-[0.68rem]"
+          onClick={() => { setAddedMessage(null); setShowForm(true); }}
+          className="font-mono text-[0.8125rem]"
         >
           skip to manual entry
         </Button>
       </div>
 
-      {lookupMessage && <p className="text-xs text-muted-foreground">{lookupMessage}</p>}
-      {addedMessage && <p className="text-xs text-emerald-700 dark:text-emerald-400">{addedMessage}</p>}
+      {lookupMessage && <p role="status" className="text-xs text-muted-foreground">{lookupMessage}</p>}
+      {addedMessage && <p role="status" className="text-xs text-primary">{addedMessage}</p>}
 
       {showForm && (
         <div className="space-y-3 border-t pt-3">
-          <p className="text-[0.7rem] text-muted-foreground">
+          <p className="text-[0.8125rem] text-muted-foreground">
             Confirm or edit every field — nothing is added until you click &quot;add to my
             list&quot;, and it&apos;s never sent to a server or shared with other visitors.
           </p>
           <div className="flex flex-wrap gap-3">
             <FormField label="Network / source name">
-              <Input
+              <Input aria-label="Network / source name"
                 value={draft.network}
                 onChange={(e) => set("network", e.target.value)}
                 placeholder="e.g. Friend's CRO"
@@ -238,13 +208,13 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
               />
             </FormField>
             <FormField label="City">
-              <Input value={draft.city} onChange={(e) => set("city", e.target.value)} className="w-32" />
+              <Input aria-label="City" value={draft.city} onChange={(e) => set("city", e.target.value)} className="w-32" />
             </FormField>
             <FormField label="State">
-              <Input value={draft.state} onChange={(e) => set("state", e.target.value)} className="w-20" />
+              <Input aria-label="State" value={draft.state} onChange={(e) => set("state", e.target.value)} className="w-20" />
             </FormField>
             <FormField label="Pay (up to)">
-              <Input
+              <Input aria-label="Pay (up to)"
                 type="number"
                 value={draft.pay_gross}
                 onChange={(e) => set("pay_gross", e.target.value)}
@@ -252,7 +222,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
               />
             </FormField>
             <FormField label="Currency">
-              <ToggleGroup
+              <ToggleGroup aria-label="Currency"
                 value={[draft.currency]}
                 onValueChange={(v) => {
                   const next = v[0] as Draft["currency"] | undefined;
@@ -262,16 +232,16 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
                 size="sm"
                 className="flex-wrap"
               >
-                <ToggleGroupItem value="USD" className="font-mono text-[0.68rem]">
+                <ToggleGroupItem value="USD" className="font-mono text-[0.8125rem]">
                   USD
                 </ToggleGroupItem>
-                <ToggleGroupItem value="CAD" className="font-mono text-[0.68rem]">
+                <ToggleGroupItem value="CAD" className="font-mono text-[0.8125rem]">
                   CAD
                 </ToggleGroupItem>
               </ToggleGroup>
             </FormField>
             <FormField label="Age min">
-              <Input
+              <Input aria-label="Age min"
                 type="number"
                 value={draft.age_min}
                 onChange={(e) => set("age_min", e.target.value)}
@@ -279,7 +249,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
               />
             </FormField>
             <FormField label="Age max">
-              <Input
+              <Input aria-label="Age max"
                 type="number"
                 value={draft.age_max}
                 onChange={(e) => set("age_max", e.target.value)}
@@ -287,7 +257,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
               />
             </FormField>
             <FormField label="BMI min">
-              <Input
+              <Input aria-label="BMI min"
                 type="number"
                 value={draft.bmi_min}
                 onChange={(e) => set("bmi_min", e.target.value)}
@@ -296,7 +266,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
               />
             </FormField>
             <FormField label="BMI max">
-              <Input
+              <Input aria-label="BMI max"
                 type="number"
                 value={draft.bmi_max}
                 onChange={(e) => set("bmi_max", e.target.value)}
@@ -305,7 +275,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
               />
             </FormField>
             <FormField label="Nights (stay)">
-              <Input
+              <Input aria-label="Nights (stay)"
                 type="number"
                 value={draft.nights}
                 onChange={(e) => set("nights", e.target.value)}
@@ -314,7 +284,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
               />
             </FormField>
             <FormField label="Follow-up visits">
-              <Input
+              <Input aria-label="Follow-up visits"
                 type="number"
                 value={draft.visits}
                 onChange={(e) => set("visits", e.target.value)}
@@ -323,7 +293,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
               />
             </FormField>
             <FormField label="Sex">
-              <ToggleGroup
+              <ToggleGroup aria-label="Sex"
                 value={[draft.sex]}
                 onValueChange={(v) => {
                   const next = v[0] as Draft["sex"] | undefined;
@@ -333,19 +303,19 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
                 size="sm"
                 className="flex-wrap"
               >
-                <ToggleGroupItem value="M/F" className="font-mono text-[0.68rem]">
+                <ToggleGroupItem value="M/F" className="font-mono text-[0.8125rem]">
                   M/F
                 </ToggleGroupItem>
-                <ToggleGroupItem value="male" className="font-mono text-[0.68rem]">
+                <ToggleGroupItem value="male" className="font-mono text-[0.8125rem]">
                   M only
                 </ToggleGroupItem>
-                <ToggleGroupItem value="female" className="font-mono text-[0.68rem]">
+                <ToggleGroupItem value="female" className="font-mono text-[0.8125rem]">
                   F only
                 </ToggleGroupItem>
               </ToggleGroup>
             </FormField>
             <FormField label="Smoker">
-              <ToggleGroup
+              <ToggleGroup aria-label="Smoker"
                 value={[draft.smoker]}
                 onValueChange={(v) => {
                   const next = v[0] as Draft["smoker"] | undefined;
@@ -355,19 +325,19 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
                 size="sm"
                 className="flex-wrap"
               >
-                <ToggleGroupItem value="non" className="font-mono text-[0.68rem]">
+                <ToggleGroupItem value="non" className="font-mono text-[0.8125rem]">
                   non
                 </ToggleGroupItem>
-                <ToggleGroupItem value="any" className="font-mono text-[0.68rem]">
+                <ToggleGroupItem value="any" className="font-mono text-[0.8125rem]">
                   any
                 </ToggleGroupItem>
-                <ToggleGroupItem value="smoker-only" className="font-mono text-[0.68rem]">
+                <ToggleGroupItem value="smoker-only" className="font-mono text-[0.8125rem]">
                   smoker-only
                 </ToggleGroupItem>
               </ToggleGroup>
             </FormField>
             <FormField label="Notes">
-              <Input
+              <Input aria-label="Notes"
                 value={draft.notes}
                 onChange={(e) => set("notes", e.target.value)}
                 className="w-56"
@@ -375,7 +345,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
             </FormField>
           </div>
 
-          <Button size="sm" onClick={confirmAdd} className="font-mono text-[0.68rem]">
+          <Button size="sm" onClick={confirmAdd} className="font-mono text-[0.8125rem]">
             add to my list
           </Button>
         </div>
@@ -387,7 +357,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
 function FormField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <Label className="font-mono text-[0.58rem] uppercase tracking-wide text-muted-foreground">
+      <Label className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
         {label}
       </Label>
       {children}

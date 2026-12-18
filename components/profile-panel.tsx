@@ -3,7 +3,7 @@
 import { computeBmi, DEFAULT_PROFILE, type Assumptions, type Profile } from "@/lib/types";
 import { findUsCity, US_CITIES } from "@/lib/us-cities";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Toggle } from "@/components/ui/toggle";
@@ -41,12 +41,12 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <Label className="font-mono text-[0.58rem] uppercase tracking-wide text-muted-foreground">
+    <fieldset className="flex min-w-0 flex-col gap-1">
+      <legend className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
         {label}
-      </Label>
+      </legend>
       {children}
-    </div>
+    </fieldset>
   );
 }
 
@@ -146,20 +146,20 @@ export function ProfilePanel({
         <div className="w-full">
           <p
             className={cn(
-              "font-mono text-[0.68rem] font-semibold uppercase tracking-wide",
+              "font-mono text-[0.8125rem] font-semibold uppercase tracking-wide",
               usingExample
-                ? "text-amber-700 dark:text-amber-400"
-                : "text-emerald-700 dark:text-emerald-400",
+                ? "text-[var(--warning)]"
+                : "text-primary",
             )}
           >
             {usingExample
               ? "Using the example profile — edit it below"
               : "Your profile"}
           </p>
-          <p className="mt-0.5 max-w-[70ch] text-[0.72rem] text-muted-foreground">
+          <p className="mt-0.5 max-w-[70ch] text-[0.8125rem] text-muted-foreground">
             {usingExample
-              ? "Every study's eligibility below (BMI/weight/age/sex/smoker gates) is computed against these PLACEHOLDER values, not you. Set your real numbers so eligibility reflects your own situation."
-              : "Eligibility below is computed against these values, not an example — change them any time."}
+              ? "Use the example to explore or enter your details to check published criteria."
+              : "Matches use these details. Reset restores the example and clears your cost settings."}
           </p>
         </div>
 
@@ -200,6 +200,7 @@ export function ProfilePanel({
 
         <Field label="Weight (lb)">
           <Input
+            aria-label="Weight (lb)"
             type="number"
             step={1}
             min={50}
@@ -218,8 +219,9 @@ export function ProfilePanel({
             only qualify via the swing show an amber "within your ± swing"
             badge below instead of the green "within your current BMI" one
             (components/ranked-table.tsx). */}
-        <Field label="Willing to swing (± lb)">
+        <Field label="Weight range (± lb)">
           <Input
+            aria-label="Weight range (± lb)"
             type="number"
             step={1}
             min={0}
@@ -234,13 +236,14 @@ export function ProfilePanel({
             computeBmi) -- nobody knows their own BMI off the top of their
             head, so there is no input for it, only this read-only display. */}
         <Field label="BMI (calculated)">
-          <div className="flex h-8 w-16 items-center rounded-lg border border-dashed border-input bg-muted/40 px-2 font-mono text-[0.72rem] tabular-nums text-muted-foreground">
+          <div className="flex h-8 w-16 items-center rounded-lg border border-dashed border-input bg-muted/40 px-2 font-mono text-[0.8125rem] tabular-nums text-muted-foreground">
             {profile.bmi || "—"}
           </div>
         </Field>
 
         <Field label="Sex">
           <ToggleGroup
+            aria-label="Sex"
             value={[profile.sex]}
             onValueChange={(v) => {
               const next = v[0] as Profile["sex"] | undefined;
@@ -249,12 +252,12 @@ export function ProfilePanel({
             variant="outline"
             size="sm"
           >
-            <ToggleGroupItem value="male" className="font-mono text-[0.68rem]">
+            <ToggleGroupItem value="male" className="font-mono text-[0.8125rem]">
               male
             </ToggleGroupItem>
             <ToggleGroupItem
               value="female"
-              className="font-mono text-[0.68rem]"
+              className="font-mono text-[0.8125rem]"
             >
               female
             </ToggleGroupItem>
@@ -263,6 +266,7 @@ export function ProfilePanel({
 
         <Field label="Age (optional)">
           <Input
+            aria-label="Age (optional)"
             type="number"
             step={1}
             min={18}
@@ -281,11 +285,12 @@ export function ProfilePanel({
 
         <Field label="Smoker?">
           <Toggle
+            aria-label="Smoker?"
             pressed={Boolean(profile.smoker)}
             onPressedChange={(pressed) => setProfile("smoker", pressed)}
             variant="outline"
             size="sm"
-            className="font-mono text-[0.68rem]"
+            className="font-mono text-[0.8125rem]"
           >
             {profile.smoker ? "yes" : "no"}
           </Toggle>
@@ -297,6 +302,7 @@ export function ProfilePanel({
             unconditionally blocking every visitor regardless of the truth. */}
         <Field label="Documented high cholesterol?">
           <Toggle
+            aria-label="Documented high cholesterol?"
             pressed={Boolean(profile.conditions?.includes("high_cholesterol"))}
             onPressedChange={(pressed) => {
               const conditions = new Set(profile.conditions ?? []);
@@ -306,7 +312,7 @@ export function ProfilePanel({
             }}
             variant="outline"
             size="sm"
-            className="font-mono text-[0.68rem]"
+            className="font-mono text-[0.8125rem]"
           >
             {profile.conditions?.includes("high_cholesterol") ? "yes" : "no"}
           </Toggle>
@@ -316,12 +322,13 @@ export function ProfilePanel({
       <div className="flex flex-wrap items-end gap-5 rounded-xl border bg-card p-4">
         <Field label="Home base (any city, optional)">
           <Input
+            aria-label="Home base (any city, optional)"
             list={HOME_BASE_DATALIST_ID}
             type="text"
             placeholder="e.g. Seattle, WA — blank lists every study"
             value={homeBaseText}
             onChange={(e) => handleHomeBaseChange(e.target.value)}
-            className="w-52 font-mono text-[0.72rem]"
+            className="w-52 font-mono text-[0.8125rem]"
           />
           <datalist id={HOME_BASE_DATALIST_ID}>
             {US_CITIES.map((c) => (
@@ -330,8 +337,13 @@ export function ProfilePanel({
           </datalist>
         </Field>
 
+        <Field label="Max nights away">
+          <Input aria-label="Max nights away" type="number" min={0} value={assumptions.max_away_nights}
+            onChange={(e) => set("max_away_nights", Math.max(0, Number(e.target.value)))} className="w-24" />
+        </Field>
         <Field label="Flight $/trip">
           <Input
+            aria-label="Flight $/trip"
             type="number"
             step={25}
             value={assumptions.flight_cost}
@@ -342,6 +354,7 @@ export function ProfilePanel({
 
         <Field label="Drive $/trip">
           <Input
+            aria-label="Drive $/trip"
             type="number"
             step={10}
             value={assumptions.drive_cost}
@@ -350,8 +363,9 @@ export function ProfilePanel({
           />
         </Field>
 
-        <Field label="Friend covers stays ≤">
+        <Field label="Free care up to (nights)">
           <Input
+            aria-label="Free care up to (nights)"
             type="number"
             step={1}
             value={assumptions.friend_threshold_nights}
@@ -364,13 +378,14 @@ export function ProfilePanel({
 
         <Field label="Dependents needing care?">
           <Toggle
+            aria-label="Dependents needing care?"
             pressed={assumptions.has_dependents_needing_care}
             onPressedChange={(pressed) =>
               set("has_dependents_needing_care", pressed)
             }
             variant="outline"
             size="sm"
-            className="font-mono text-[0.68rem]"
+            className="font-mono text-[0.8125rem]"
           >
             {assumptions.has_dependents_needing_care ? "yes" : "no"}
           </Toggle>
@@ -384,6 +399,7 @@ export function ProfilePanel({
           <>
             <Field label="Backup care $/night">
               <Input
+            aria-label="Backup care $/night"
                 type="number"
                 step={25}
                 value={assumptions.backup_care_rate_per_night}
@@ -395,8 +411,9 @@ export function ProfilePanel({
             </Field>
 
             {availableBackupCareHubs.length > 0 && (
-              <Field label="Your own free coverage — cities where YOU have someone who could help">
+              <Field label="Cities with free backup care">
                 <ToggleGroup
+            aria-label="Cities with free backup care"
                   multiple
                   value={backupCareHubs}
                   onValueChange={(next) => onBackupCareHubsChange?.(next)}
@@ -408,13 +425,13 @@ export function ProfilePanel({
                     <ToggleGroupItem
                       key={h.hub}
                       value={h.hub}
-                      className="font-mono text-[0.62rem]"
+                      className="font-mono text-[0.8125rem]"
                     >
                       {h.city}
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
-                <p className="max-w-xs text-[0.6rem] leading-snug text-muted-foreground">
+                <p className="max-w-xs text-[0.8125rem] leading-snug text-muted-foreground">
                   This is your own input, not a fact about any clinic or city —
                   mark a city only if you personally have a friend, family
                   member, or partner who could cover backup care there. Nothing
@@ -428,13 +445,14 @@ export function ProfilePanel({
         <Field label="Weight: net cash">
           <div className="flex w-28 items-center gap-2">
             <Slider
+            aria-label="Weight: net cash"
               min={0}
               max={100}
               step={5}
               value={Math.round(assumptions.w_net * 100)}
               onValueChange={(v) => set("w_net", (v as number) / 100)}
             />
-            <span className="w-8 shrink-0 font-mono text-[0.65rem] tabular-nums text-muted-foreground">
+            <span className="w-8 shrink-0 font-mono text-[0.8125rem] tabular-nums text-muted-foreground">
               {Math.round(assumptions.w_net * 100)}%
             </span>
           </div>
@@ -443,13 +461,14 @@ export function ProfilePanel({
         <Field label="Weight: velocity">
           <div className="flex w-28 items-center gap-2">
             <Slider
+            aria-label="Weight: velocity"
               min={0}
               max={100}
               step={5}
               value={Math.round(assumptions.w_velocity * 100)}
               onValueChange={(v) => set("w_velocity", (v as number) / 100)}
             />
-            <span className="w-8 shrink-0 font-mono text-[0.65rem] tabular-nums text-muted-foreground">
+            <span className="w-8 shrink-0 font-mono text-[0.8125rem] tabular-nums text-muted-foreground">
               {Math.round(assumptions.w_velocity * 100)}%
             </span>
           </div>
@@ -458,13 +477,14 @@ export function ProfilePanel({
         <Field label="Weight: downtime">
           <div className="flex w-28 items-center gap-2">
             <Slider
+            aria-label="Weight: downtime"
               min={0}
               max={100}
               step={5}
               value={Math.round(assumptions.w_downtime * 100)}
               onValueChange={(v) => set("w_downtime", (v as number) / 100)}
             />
-            <span className="w-8 shrink-0 font-mono text-[0.65rem] tabular-nums text-muted-foreground">
+            <span className="w-8 shrink-0 font-mono text-[0.8125rem] tabular-nums text-muted-foreground">
               {Math.round(assumptions.w_downtime * 100)}%
             </span>
           </div>
@@ -472,6 +492,7 @@ export function ProfilePanel({
 
         <Field label="Sort by">
           <ToggleGroup
+            aria-label="Sort by"
             value={[sortKey]}
             onValueChange={(v) => {
               const next = v[0] as SortKey | undefined;
@@ -485,7 +506,7 @@ export function ProfilePanel({
               <ToggleGroupItem
                 key={opt.key}
                 value={opt.key}
-                className="font-mono text-[0.68rem]"
+                className="font-mono text-[0.8125rem]"
               >
                 {opt.label}
               </ToggleGroupItem>
@@ -496,8 +517,8 @@ export function ProfilePanel({
         <Button
           variant="outline"
           size="sm"
-          onClick={onReset}
-          className="font-mono text-[0.68rem]"
+          onClick={() => {if (window.confirm("Reset profile, costs, care coverage and ranking settings to the example?")) onReset();}}
+          className="font-mono text-[0.8125rem]"
         >
           reset
         </Button>

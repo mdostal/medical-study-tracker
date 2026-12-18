@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function DisclaimerPage() {
   return (
-    <main className="mx-auto max-w-[1100px] space-y-8 px-4 py-10 sm:px-6">
+    <main className="shell reading space-y-6">
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">Disclaimer</h1>
         <p className="max-w-[70ch] text-sm text-muted-foreground">
@@ -69,8 +69,7 @@ export default function DisclaimerPage() {
           Pay figures are &ldquo;up to&rdquo; amounts as published by each
           network — actual payment depends on completing the full study
           protocol, and payout timing (when you actually receive the money) is
-          frequently not published online at all; this tool flags those cases
-          rather than guessing. Net-cash and cash-velocity numbers are
+          frequently not published online at all; this tool labels estimated timing so you can confirm it. Net-cash and cash-velocity numbers are
           estimates built from your own entered assumptions (travel cost,
           dependent-care cost, home base), not verified financial figures.
         </p>
@@ -153,7 +152,7 @@ export default function DisclaimerPage() {
           </a>
           , a long-running community-run clinic directory, its{" "}
           <a
-            href="http://jalr.proboards.com/"
+            href="https://jalr.proboards.com/"
             target="_blank"
             rel="noopener noreferrer"
             className="underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground"

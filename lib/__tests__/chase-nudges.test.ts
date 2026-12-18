@@ -115,7 +115,7 @@ describe("byUrgencyThenStudyId", () => {
   });
 
   it("treats an unset urgency the same as normal", () => {
-    const withUndefined = { study_id: "x", urgency: undefined };
+    const withUndefined: Pick<Application, "study_id" | "urgency"> = { study_id: "x", urgency: undefined };
     const normal = { study_id: "x", urgency: "normal" as const };
     expect(byUrgencyThenStudyId(withUndefined, normal)).toBe(0);
   });

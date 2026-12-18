@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import type { Study } from "@/lib/types";
 import { loadUserStudies } from "@/lib/profile-store";
 import { ChasePipelineTable } from "@/components/chase-pipeline-table";
@@ -26,29 +25,13 @@ export default function ChasePage() {
   const allStudies = useMemo(() => [...STUDIES, ...userStudies], [userStudies]);
 
   return (
-    <div className="min-h-screen space-y-6 p-6 pb-20 sm:p-10">
-      <header className="mx-auto max-w-[1100px] space-y-2">
-        <Link
-          href="/"
-          className="font-mono text-[0.68rem] text-muted-foreground underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground"
-        >
-          &larr; back to the ranked tracker
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">Chase pipeline</h1>
-        <p className="max-w-[70ch] text-sm text-muted-foreground">
-          Same studies, a different lens: not &ldquo;should I apply&rdquo; but
-          &ldquo;where is each application right now, and what do I do
-          next.&rdquo; Applying isn&apos;t getting in -- the chaser gets the
-          slot. Tracks status, next action, tap-to-call, and the call-log
-          detail per study, entirely in your own browser, same as the rest of
-          this tool -- nothing here is sent to a server.
-        </p>
+    <main className="shell tracker pipeline space-y-6">
+      <header className="space-y-2">
+        <h1>Applications</h1>
+        <p className="text-muted-foreground">Track follow-ups and log screening details in this browser. Tracking here does not apply to a study.</p>
       </header>
-
-      <div className="mx-auto max-w-[1100px] space-y-10">
-        <DoTodayQueue studies={allStudies} />
-        <ChasePipelineTable studies={allStudies} />
-      </div>
-    </div>
+      <DoTodayQueue studies={allStudies} />
+      <ChasePipelineTable studies={allStudies} />
+    </main>
   );
 }
