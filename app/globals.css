@@ -198,10 +198,16 @@ body:has(dialog[open]) {overflow:hidden;}
   .wordmark {font-size:16px;}
   .wordmark img {width:28px;}
   .masthead button {min-width:36px; min-height:44px;}
-  .destinations {display:grid;grid-template-columns:repeat(4,1fr);gap:0;}
-  .destinations a {justify-content:center;}
-  .destinations a.secondary {display:none;}
-  .more-menu {display:block;position:relative;}
+  .destinations {
+    flex-wrap:nowrap; justify-content:flex-start; gap:2px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; padding-bottom:0;
+    background:
+      linear-gradient(to right, var(--card) 30%, transparent) left / 28px 100% no-repeat local,
+      linear-gradient(to left, var(--card) 30%, transparent) right / 28px 100% no-repeat local,
+      linear-gradient(to right, rgb(5 24 27 / .22), transparent) left / 10px 100% no-repeat scroll,
+      linear-gradient(to left, rgb(5 24 27 / .22), transparent) right / 10px 100% no-repeat scroll;
+  }
+  .destinations::-webkit-scrollbar {display:none;}
+  .destinations a {flex:0 0 auto; justify-content:center; padding-inline:12px;}
   .ranking-context {gap:6px 10px; font-size:13px;}
   .toolbar {gap:8px;}
   .action,.sort select {padding-inline:10px;}
@@ -317,13 +323,7 @@ body:has(dialog[open]) {overflow:hidden;}
 .tool-dialog legend { font-size:14px; }
 @media (prefers-reduced-motion: reduce) { .profile-group > summary::after { transition:none; } }
 
-/* Header "More" menu (narrow screens only) and result-list legend. */
-@media (min-width:761px) { .more-menu { display:none; } }
-.more-menu > summary { list-style:none; display:grid; align-items:center; justify-content:center; min-height:44px; font-size:14px; font-weight:500; color:var(--muted-foreground); }
-.more-menu > summary::-webkit-details-marker { display:none; }
-.more-menu[open] > summary { color:var(--primary); text-decoration:underline 2px; text-underline-offset:8px; }
-.more-menu > div { position:absolute; right:0; top:100%; z-index:5; min-width:180px; padding:6px; border:1px solid var(--border); border-radius:12px; background:var(--card); box-shadow:0 12px 32px -12px rgb(5 24 27 / .35); }
-.more-menu > div a { justify-content:flex-start; padding-inline:12px; }
+/* Result-list legend. */
 .legend { display:flex; flex-wrap:wrap; gap:4px 20px; margin:0 0 14px; font-size:14px; color:var(--muted-foreground); }
 .legend b { color:var(--foreground); font-weight:600; margin-right:4px; }
 .lead-study .why { margin:0 0 6px; font-size:15px; color:var(--mst-color-secondary); }
@@ -339,3 +339,10 @@ body:has(dialog[open]) {overflow:hidden;}
 /* Secondary text stays legible: 14px minimum. */
 .rank, .identity > span, .study small, .breakdown dt { font-size:14px; }
 .ranking-context a { font-weight:600; }
+/* Top-result card: figure on the right when there is room, stacked beneath otherwise. */
+.lead-study { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+@media (min-width:901px) { .lead-study { gap:16px 32px; } }
+@media (max-width:900px) {
+  .lead-study { grid-template-columns:minmax(0,1fr); }
+  .lead-study .net { text-align:left; border-top:1px solid #537472; padding-top:12px; }
+}
