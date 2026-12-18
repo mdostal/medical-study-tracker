@@ -154,13 +154,13 @@ function CallToApplyBadge({ phone, networkUrl }: { phone?: string; networkUrl?: 
   if (!phone && !networkUrl) return null;
   return (
     <div className="mt-1 flex flex-col items-start gap-0.5">
-      <span className="inline-block rounded border border-sky-600/40 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide text-primary">
+      <span className="inline-block rounded border border-primary/40 bg-primary/10 px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide text-primary">
         call to apply
       </span>
       {phone && (
         <a
           href={telHref(phone)}
-          className="font-mono text-[0.8125rem] font-semibold text-foreground underline decoration-sky-600/40 underline-offset-2 hover:decoration-foreground"
+          className="font-mono text-[0.8125rem] font-semibold text-foreground underline decoration-primary/40 underline-offset-2 hover:decoration-foreground"
         >
           {phone}
         </a>
@@ -186,7 +186,7 @@ function CallToApplyBadge({ phone, networkUrl }: { phone?: string; networkUrl?: 
 // everything else renders identically to a seed-data row.
 function UserAddedBadge() {
   return (
-    <span className="inline-block rounded border border-sky-600/40 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide text-primary">
+    <span className="inline-block rounded border border-primary/40 bg-primary/10 px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide text-primary">
       unverified · you added this
     </span>
   );
@@ -234,7 +234,7 @@ function CommunityBadge({ consensus }: { consensus: CommunityFieldConsensus | un
   return (
     <span
       title="Only one community report so far -- not yet confirmed (needs a 2nd independent agreeing report)."
-      className="inline-flex items-center gap-1 rounded border border-sky-600/40 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] text-primary"
+      className="inline-flex items-center gap-1 rounded border border-primary/40 bg-primary/10 px-1.5 py-0.5 font-mono text-[0.8125rem] text-primary"
     >
       1 report (unverified): {formatCorrectionValue(consensus.field, v.value)}
     </span>
@@ -493,7 +493,7 @@ function buildColumnRender(
         return (
           <a
             href={telHref(s.phone)}
-            className="rounded border border-sky-600/40 px-1.5 py-0.5 font-mono text-[0.8125rem] text-sky-700 hover:bg-sky-500/10 dark:text-sky-400"
+            className="rounded border border-primary/40 px-1.5 py-0.5 font-mono text-[0.8125rem] text-primary hover:bg-primary/10"
           >
             call&nbsp;&rarr;
           </a>

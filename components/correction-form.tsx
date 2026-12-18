@@ -79,7 +79,7 @@ export function CorrectionForm({
   return (
     <div className="space-y-3 rounded-lg border border-dashed bg-muted/30 p-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-mono text-[0.8125rem] font-semibold uppercase tracking-wide text-muted-foreground">
+        <h3 className="text-sm font-semibold text-muted-foreground">
           Report a correction -- {studyId}
         </h3>
         <Button variant="ghost" size="xs" onClick={onClose} className="text-sm">

@@ -223,7 +223,7 @@ function DiscoveredNetworkCard({ network }: { network: DiscoveredNetwork }) {
     <div className="space-y-2 rounded-xl border border-dashed bg-muted/20 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-medium text-muted-foreground">{network.name}</h3>
-        <span className="rounded border border-sky-600/30 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] uppercase tracking-wide text-primary">
+        <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[0.8125rem] uppercase tracking-wide text-primary">
           discovered — not yet verified
         </span>
       </div>

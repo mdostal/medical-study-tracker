@@ -186,7 +186,7 @@ function PhoneLink({ phone, label }: { phone: string; label: string }) {
   return (
     <a
       href={telHref(phone)}
-      className="inline-block font-mono text-[0.8125rem] font-semibold text-sky-700 underline decoration-sky-600/40 underline-offset-2 hover:decoration-foreground dark:text-sky-400"
+      className="inline-block font-mono text-[0.8125rem] font-semibold text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-foreground"
     >
       {label} {phone}
     </a>
@@ -286,7 +286,7 @@ function ChaseStatusPill({
           "border-border text-muted-foreground",
           (status === "paid" || status === "enrolled") &&
             "border-emerald-600/30 bg-emerald-500/10 text-primary",
-          status === "dosing" && "border-sky-600/30 bg-sky-500/10 text-primary",
+          status === "dosing" && "border-primary/30 bg-primary/10 text-primary",
           terminal && "border-red-600/30 bg-red-500/10 text-destructive",
         )}
       >
@@ -337,7 +337,7 @@ function ChaseStatePill({
       title="Whose move is it"
       className={cn(
         "select-none rounded border bg-transparent px-1 py-0.5 font-mono text-[0.8125rem] uppercase tracking-wide",
-        state === "on_me" && "border-sky-600/30 bg-sky-500/10 text-primary",
+        state === "on_me" && "border-primary/30 bg-primary/10 text-primary",
         state === "waiting" && "border-border text-muted-foreground",
         state === "stale" &&
           "border-amber-600/40 bg-amber-500/10 text-[var(--warning)]",
@@ -526,7 +526,7 @@ export function ChasePipelineTable({ studies }: { studies: Study[] }) {
     if (rows.length === 0) return null;
     return (
       <section key={label} className="space-y-2">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="text-base font-semibold text-muted-foreground">
           {label} <span className="text-muted-foreground">({rows.length})</span>
         </h2>
         <div className="overflow-x-auto rounded-xl border bg-card">

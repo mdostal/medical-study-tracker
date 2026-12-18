@@ -146,7 +146,7 @@ export function ProfilePanel({
         <div className="w-full">
           <p
             className={cn(
-              "text-sm font-semibold uppercase tracking-wide",
+              "text-sm font-semibold",
               usingExample
                 ? "text-[var(--warning)]"
                 : "text-primary",

@@ -109,7 +109,7 @@ export default function ResourcesPage() {
       </section>
 
       <section className="space-y-3 rounded-xl border bg-card p-5">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="text-base font-semibold text-muted-foreground">
           Other places to check
         </h2>
         <p className="max-w-[70ch] text-sm leading-relaxed text-muted-foreground">

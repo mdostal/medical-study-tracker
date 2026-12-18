@@ -104,7 +104,7 @@ function DoTodayAction({ application }: { application: Application }) {
     return (
       <a
         href={telHref(contact.phone)}
-        className="inline-block font-mono text-[0.8125rem] font-semibold text-sky-700 underline decoration-sky-600/40 underline-offset-2 hover:decoration-foreground dark:text-sky-400"
+        className="inline-block font-mono text-[0.8125rem] font-semibold text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-foreground"
       >
         Call {contact.phone}
       </a>
@@ -125,7 +125,7 @@ function CohortDeadlineAlerts({ rows }: { rows: Row[] }) {
   if (rows.length === 0) return null;
   return (
     <section className="space-y-2">
-      <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-destructive">
+      <h2 className="text-base font-semibold text-destructive">
         Cohort deadline{rows.length > 1 ? "s" : ""} -- don&apos;t lose the slot
       </h2>
       <ul className="space-y-2">
@@ -153,7 +153,7 @@ function ReCallPrompts({ rows }: { rows: Row[] }) {
   if (rows.length === 0) return null;
   return (
     <section className="space-y-2">
-      <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <h2 className="text-base font-semibold text-muted-foreground">
         Gone quiet -- re-call ({rows.length})
       </h2>
       <ul className="space-y-2">
@@ -291,7 +291,7 @@ export function DoTodayQueue({ studies }: { studies: Study[] }) {
       <CohortDeadlineAlerts rows={cohortAlertRows} />
 
       <section className="space-y-2">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="text-base font-semibold text-muted-foreground">
           Do today ({doTodayRows.length})
         </h2>
         <DoTodayList rows={doTodayRows} />
