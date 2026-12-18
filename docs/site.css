@@ -102,4 +102,3 @@ footer {border-top:1px solid var(--edge)}
 .docs {font-size:15px}
 .docs a {display:inline-block;min-height:32px}
 footer nav a {min-height:44px}
-@media(max-width:900px) {.anchor {display:none}}

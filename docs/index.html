@@ -27,9 +27,6 @@
   <header>
     <div class="brand"><img src="mark.svg" alt="" width="36" height="36">Medical Study Tracker</div>
     <nav aria-label="Main">
-      <a class="anchor" href="#features">Features</a>
-      <a class="anchor" href="#how">How it works</a>
-      <a class="anchor" href="#start">Quickstart</a>
       <a href="https://github.com/mdostal/medical-study-tracker">GitHub <span aria-hidden="true">↗</span></a>
       <a class="button" href="https://tools.mdostal.com/study-tracker">Open tracker <span aria-hidden="true">↗</span></a>
     </nav>
@@ -68,7 +65,7 @@
           <img src="shot-rankings-light.png" width="1140" height="715" alt="The tracker's rankings page: a top result card showing Juniper Research with $8,450 estimated net kept, then ranked studies with net kept, velocity, downtime and stay length. All studies shown are fictional." loading="lazy">
         </picture>
       </a>
-      <p class="caption">A static picture of the tracker with fictional studies and an example profile. <a href="https://tools.mdostal.com/study-tracker">Open the live tracker</a> to try your own numbers.</p>
+      <p class="caption">A static picture of the tracker with fictional studies and an example profile. Use the picture or the Open tracker button to try your own numbers.</p>
     </section>
     <section class="features" id="features">
       <p class="label">Inside the tracker</p>
@@ -103,7 +100,7 @@
           <div class="node"><b>Profile, costs, call notes</b><small>Stored on this device, no account</small></div>
           <div class="node key"><b>Your ranking</b><small>Net kept · velocity · downtime</small></div>
         </div>
-        <figcaption>Nothing in the right-hand column is sent anywhere. Two optional actions leave your browser: a URL lookup sends the listing address to the server, and a correction opens a public issue.</figcaption>
+        <figcaption>Nothing in the “Your browser only” group is sent anywhere. Two optional actions leave your browser: a URL lookup sends the listing address to the server, and a correction opens a public issue.</figcaption>
       </figure>
       <dl class="math">
         <div><dt>Net kept</dt><dd>Gross pay − travel − backup care</dd></div>
@@ -125,7 +122,7 @@ cd medical-study-tracker
 npm ci
 npm run dev</code></pre>
         <p>Visit <code>localhost:3000/study-tracker</code>. No account or key is required to rank studies. There is no CLI or MCP server; the tracker is a web app.</p>
-        <p class="docs">Read more: <a href="https://github.com/mdostal/medical-study-tracker/blob/main/docs/SCORING.md">how scoring works</a> · <a href="https://github.com/mdostal/medical-study-tracker/blob/main/docs/DATA-SOURCES.md">data sources</a> · <a href="https://github.com/mdostal/medical-study-tracker/blob/main/docs/DATA-INTEGRITY.md">data integrity</a> · <a href="https://github.com/mdostal/medical-study-tracker/blob/main/docs/APPLICATION-TRACKING.md">application tracking</a></p>
+        <p class="docs">Scoring, data sources and data-integrity notes are in the <a href="https://github.com/mdostal/medical-study-tracker/tree/main/docs">repository docs</a>.</p>
       </div>
     </section>
     <aside>
