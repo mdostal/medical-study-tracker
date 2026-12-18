@@ -27,8 +27,11 @@
   <header>
     <div class="brand"><img src="mark.svg" alt="" width="36" height="36">Medical Study Tracker</div>
     <nav aria-label="Main">
-      <a href="https://github.com/mdostal/medical-study-tracker">GitHub ↗</a>
-      <a class="button" href="https://tools.mdostal.com/study-tracker">Open tracker ↗</a>
+      <a class="anchor" href="#features">Features</a>
+      <a class="anchor" href="#how">How it works</a>
+      <a class="anchor" href="#start">Quickstart</a>
+      <a href="https://github.com/mdostal/medical-study-tracker">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="button" href="https://tools.mdostal.com/study-tracker">Open tracker <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
   <main>
@@ -37,7 +40,7 @@
         <p class="label">Paid clinical trials</p>
         <h1>How much of the pay will you keep?</h1>
         <p>Compare travel costs, backup care and days away. See which study could leave you with more money and which could pay you sooner.</p>
-        <a class="button" href="https://tools.mdostal.com/study-tracker">Open the tracker ↗</a>
+        <a class="button" href="https://tools.mdostal.com/study-tracker">Open the tracker <span aria-hidden="true">↗</span></a>
         <small>Free · No account · Saved in your browser</small>
       </section>
       <section class="demo reveal" aria-label="Interactive study comparison">
@@ -49,12 +52,8 @@
           <button aria-pressed="false" data-mode="2">Time value</button>
         </div>
         <div aria-live="polite" aria-atomic="true">
-          <ol id="rows">
-            <li>Juniper <strong>$8,400</strong></li>
-            <li>Bluebird <strong>$6,000</strong></li>
-            <li>Orchard <strong>$5,000</strong></li>
-          </ol>
-          <p id="explain">Juniper keeps the most. Subtract $900 travel and $700 care from $10,000 gross.</p>
+          <ol id="rows"></ol>
+          <p id="explain">Orchard Labs keeps the most: $11,300 gross, minus $1,050 travel and $0 care.</p>
         </div>
       </section>
     </div>
@@ -66,24 +65,24 @@
           <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="shot-rankings-mobile-dark.png">
           <source media="(max-width: 700px)" srcset="shot-rankings-mobile-light.png">
           <source media="(prefers-color-scheme: dark)" srcset="shot-rankings-dark.png">
-          <img src="shot-rankings-light.png" width="1140" height="690" alt="The tracker's rankings page: a top result card showing Juniper Research with $8,450 estimated net kept, then ranked studies with net kept, velocity, downtime and stay length. All studies shown are fictional." loading="lazy">
+          <img src="shot-rankings-light.png" width="1140" height="715" alt="The tracker's rankings page: a top result card showing Juniper Research with $8,450 estimated net kept, then ranked studies with net kept, velocity, downtime and stay length. All studies shown are fictional." loading="lazy">
         </picture>
       </a>
-      <p class="caption">Fictional studies and an example profile. Open the tracker to try your own numbers.</p>
+      <p class="caption">A static picture of the tracker with fictional studies and an example profile. <a href="https://tools.mdostal.com/study-tracker">Open the live tracker</a> to try your own numbers.</p>
     </section>
-    <section class="features">
+    <section class="features" id="features">
       <p class="label">Inside the tracker</p>
       <h2>From shortlist to screening call</h2>
       <div class="grid">
         <article><h3>Estimate your costs</h3><p>Choose a home city, drive and flight costs, nights away, backup care rates and cities with free coverage. Compare US and Canadian offers in USD.</p></article>
-        <article><h3>Check potential matches</h3><p>Compare age, sex, smoking and other requirements. Height and weight give BMI. Optional weight ranges are flagged. Review exclusions and their reasons.</p></article>
+        <article><h3>Check potential matches</h3><p>Compare age, sex, smoking and other requirements. Height and weight give your body mass index (BMI). Optional weight ranges are flagged. Review exclusions and their reasons.</p></article>
         <article><h3>Compare your way</h3><p>Weight net pay, velocity and downtime. Filter by site, network, feasibility, status or eligibility. Sort, hide and reorder table columns. Add a URL or enter a study manually.</p></article>
-        <article><h3>Plan around time away</h3><p>Set a net target and explore a sequence of stays with washout gaps. Confirm required intervals, dates and medical risks with each clinic.</p></article>
+        <article><h3>Plan around time away</h3><p>Set a net target and explore a sequence of stays with the rest periods studies require between them. Confirm intervals, dates and medical risks with each clinic.</p></article>
         <article><h3>Follow up on applications</h3><p>Track stages and next actions, tap to call, check local hours and log answers. See deadlines, stale follow-ups and today’s queue. Confirmed details update your rankings.</p></article>
         <article><h3>Check the source</h3><p>Find network portals, phone numbers, unverified leads, community resources and a screening script. Open a study listing or report an incorrect field.</p></article>
       </div>
     </section>
-    <section class="process">
+    <section class="process" id="how">
       <p class="label">How it works</p>
       <h2>Where the numbers come from</h2>
       <figure class="flow">
@@ -96,7 +95,7 @@
         <div class="lane">
           <h3>Open data in the repo</h3>
           <div class="node"><b>Study list</b><small>Gaps are flagged, never guessed</small></div>
-          <div class="node"><b>Consensus</b><small>Matching reports add confidence; disagreements stay visible</small></div>
+          <div class="node"><b>Agreement</b><small>Matching reports add confidence; disagreements stay visible</small></div>
         </div>
         <span class="arrow" aria-hidden="true"></span>
         <div class="lane local">
@@ -112,12 +111,12 @@
         <div><dt>Downtime rate</dt><dd>Net ÷ days committed, including follow-up</dd></div>
       </dl>
     </section>
-    <section class="start">
+    <section class="start" id="start">
       <div>
         <p class="label">Quickstart</p>
         <h2>Try the example profile</h2>
         <p>Open a study’s Details to see costs. Use Edit profile to adjust assumptions. Choose Track application to start a private log.</p>
-        <a class="button" href="https://tools.mdostal.com/study-tracker">Open tracker ↗</a>
+        <a class="button" href="https://tools.mdostal.com/study-tracker">Open tracker <span aria-hidden="true">↗</span></a>
       </div>
       <div>
         <h3>Run locally with Node.js 22+</h3>
@@ -125,7 +124,8 @@
 cd medical-study-tracker
 npm ci
 npm run dev</code></pre>
-        <p>Visit <code>localhost:3000/study-tracker</code>. No account or key is required to rank studies.</p>
+        <p>Visit <code>localhost:3000/study-tracker</code>. No account or key is required to rank studies. There is no CLI or MCP server; the tracker is a web app.</p>
+        <p class="docs">Read more: <a href="https://github.com/mdostal/medical-study-tracker/blob/main/docs/SCORING.md">how scoring works</a> · <a href="https://github.com/mdostal/medical-study-tracker/blob/main/docs/DATA-SOURCES.md">data sources</a> · <a href="https://github.com/mdostal/medical-study-tracker/blob/main/docs/DATA-INTEGRITY.md">data integrity</a> · <a href="https://github.com/mdostal/medical-study-tracker/blob/main/docs/APPLICATION-TRACKING.md">application tracking</a></p>
       </div>
     </section>
     <aside>
