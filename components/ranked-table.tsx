@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Application, ScoredStudy } from "@/lib/types";
 import Link from "next/link";
-import { ChevronDown, List, Table2, SlidersHorizontal, Bookmark, Check } from "lucide-react";
+import { ChevronDown, List, Table2, SlidersHorizontal, Bookmark, Check, Download, Keyboard } from "lucide-react";
+import { ToolDialog } from "@/components/tool-dialog";
+import { studiesToCsv } from "@/lib/csv-export";
+import { PAGE_SIZES, readView, withView, type PageSize } from "@/lib/url-state";
 import { trackStudy } from "@/lib/application-store";
 import { AnimatedNumber } from "@/components/animated-number";
 import { isEligible } from "@/lib/scoring";
@@ -612,6 +615,7 @@ export function RankedTable({
   const [filterOpen, setFilterOpen] = useState(false);
   const [page, setPage] = useState(0);
   const [excludedPage, setExcludedPage] = useState(0);
+  const [pageSize, setPageSize] = useState<PageSize>(PAGE_SIZES[0]);
   const [message, setMessage] = useState("");
   function setFilters(next: React.SetStateAction<TableFilters>) {
     updateFilters(next);
@@ -637,8 +641,18 @@ export function RankedTable({
   useEffect(() => {
     setColumnConfig(loadColumnConfig());
     setStatusMap(loadStatusMap());
+    const view = readView(window.location.search);
+    if (view.size) setPageSize(view.size);
+    if (view.page) setPage(view.page);
     setHydrated(true);
   }, []);
+
+  // Sort, rows per page and page live in the address, so a view can be bookmarked or sent as a link.
+  useEffect(() => {
+    if (!hydrated) return;
+    const next = withView(new URL(window.location.href), { sort: sortKey, size: pageSize, page });
+    if (next.toString() !== window.location.href) window.history.replaceState(null, "", next);
+  }, [hydrated, sortKey, pageSize, page]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -690,9 +704,36 @@ export function RankedTable({
     });
   }
 
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (target?.closest("input, textarea, select, [contenteditable], dialog")) return;
+      if (document.querySelector("dialog[open]")) return;
+      const rows = [...document.querySelectorAll<HTMLElement>("details.study > summary")];
+      const at = rows.findIndex((row) => row === document.activeElement || row.contains(document.activeElement));
+      if (event.key === "j" || event.key === "k") {
+        const next = rows[Math.max(0, Math.min(rows.length - 1, at + (event.key === "j" ? 1 : -1)))];
+        if (next) { event.preventDefault(); next.focus(); next.scrollIntoView({ block: "nearest" }); }
+      } else if (event.key === "/") {
+        event.preventDefault();
+        document.querySelector<HTMLElement>(".sort select")?.focus();
+      } else if (event.key === "f") {
+        setFilterOpen((open) => !open);
+      } else if (event.key === "t") {
+        setTable((on) => !on);
+        setTableSort(null);
+      } else if (event.key === "?") {
+        document.getElementById("shortcuts-trigger")?.click();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
   const filtersActive = !isDefaultFilters(filters);
-  const matches = pageSlice(filteredEligible, page);
-  const excluded = pageSlice(filteredBlocked, excludedPage);
+  const matches = pageSlice(filteredEligible, page, pageSize);
+  const excluded = pageSlice(filteredBlocked, excludedPage, pageSize);
   const lead = filteredEligible[0];
   const sortLabel = SORT_OPTIONS.find((o) => o.key === sortKey)?.label ?? "Score";
   const leadReason = tableSort
@@ -731,6 +772,14 @@ export function RankedTable({
           <button className="action" onClick={() => {setTable(!table);setTableSort(null);}}>
             {table ? <><List/> List</> : <><Table2/> Table</>}
           </button>
+          <button className="action" disabled={!filteredEligible.length} onClick={() => downloadCsv(filteredEligible)}>
+            <Download/> Export CSV
+          </button>
+          <ToolDialog title="Keyboard shortcuts" triggerId="shortcuts-trigger" trigger={<><Keyboard/> Shortcuts</>}>
+            <dl className="shortcuts">
+              {SHORTCUTS.map(([keys, what]) => <div key={keys}><dt><kbd>{keys}</kbd></dt><dd>{what}</dd></div>)}
+            </dl>
+          </ToolDialog>
           {table && (        <ColumnConfigMenu
           config={columnConfig}
           onChange={(config) => {setColumnConfig(config); if (tableSort && !config.some(c => c.id === tableSort.column && c.visible)) setTableSort(null);}}
@@ -743,6 +792,7 @@ export function RankedTable({
         <span><b>Net kept</b> pay after travel and care</span>
         <span><b>Velocity</b> net pay per 30 days until you are paid</span>
         <span><b>Downtime</b> net pay per day committed</span>
+        <span className="note">Score weighs all three, so the highest net kept is not always first.</span>
       </p>}
       {filterOpen && (
         <div className="filter-bar flex flex-wrap items-end gap-3">
@@ -875,7 +925,7 @@ export function RankedTable({
                     <span className="rank">{String(position + 1).padStart(2, "0")}</span>
                     <span className="identity">
                       <strong>{study.network}</strong>
-                      <span>{study.city}, {study.state} · {study.id}</span>
+                      <span>{study.city}, {study.state} · {study.id} · paid in {study.settle_days}d</span>
                       {study.user_added && <UserAddedBadge/>}
                       {study.via_swing && <FitBadge viaSwing />}
                     </span>
@@ -907,7 +957,7 @@ export function RankedTable({
             })}
           </ol>
         )}
-        <Pager slice={matches} onChange={setPage} name="matches" />
+        <Pager slice={matches} total={filteredEligible.length} size={pageSize} onSize={(n) => {setPageSize(n); setPage(0); setExcludedPage(0);}} onChange={setPage} name="matches" />
       </section>}
       {showBlockedSection && <details className="exclusions" open={!showEligibleSection || !filteredEligible.length}>
         <summary>Excluded studies ({filteredBlocked.length}) · See reasons</summary>
@@ -919,26 +969,50 @@ export function RankedTable({
           {studyLinkHref(study) ? <a href={studyLinkHref(study)} target="_blank" rel="noreferrer">Source ↗</a> : <CallToApplyBadge phone={study.phone} networkUrl={study.network_url}/>}
         </div>)}
         {!filteredBlocked.length && <p>No exclusions in this view.</p>}
-        <Pager slice={excluded} onChange={setExcludedPage} name="exclusions" />
+        <Pager slice={excluded} total={filteredBlocked.length} size={pageSize} onChange={setExcludedPage} name="exclusions" />
       </details>}
     </div>
   );
 }
 
-function pageSlice(rows: ScoredStudy[], requested: number) {
-  const size = 8;
+const SHORTCUTS: [string, string][] = [
+  ["j / k", "Move to the next or previous study"],
+  ["Enter", "Open or close the study you are on"],
+  ["/", "Jump to Rank by"],
+  ["f", "Show or hide filters"],
+  ["t", "Switch between list and table"],
+  ["?", "Open this list"],
+];
+
+function downloadCsv(rows: ScoredStudy[]) {
+  const url = URL.createObjectURL(new Blob([studiesToCsv(rows)], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "study-rankings.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function pageSlice(rows: ScoredStudy[], requested: number, size: number) {
   const pages = Math.ceil(rows.length / size);
   const page = Math.max(0, Math.min(pages - 1, requested));
   const start = page * size;
   return {items: rows.slice(start, start + size), page, pages, start};
 }
 
-function Pager({slice, onChange, name}: {slice: ReturnType<typeof pageSlice>; onChange: (page: number) => void; name: string}) {
-  if (slice.pages <= 1) return null;
+function Pager({slice, total, size, onSize, onChange, name}: {slice: ReturnType<typeof pageSlice>; total: number; size: number; onSize?: (size: PageSize) => void; onChange: (page: number) => void; name: string}) {
+  if (total <= PAGE_SIZES[0]) return null;
   return <nav aria-label={name} className="pager">
-    <button className="action" disabled={!slice.page} onClick={() => onChange(slice.page - 1)}>Previous</button>
-    <span aria-live="polite">{slice.page + 1} of {slice.pages}</span>
-    <button className="action" disabled={slice.page + 1 === slice.pages} onClick={() => onChange(slice.page + 1)}>Next</button>
+    {onSize && <label className="sort">Rows per page
+      <select value={size} onChange={(e) => onSize(Number(e.target.value) as PageSize)}>
+        {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
+      </select>
+    </label>}
+    {slice.pages > 1 && <>
+      <button className="action" disabled={!slice.page} onClick={() => onChange(slice.page - 1)}>Previous</button>
+      <span aria-live="polite">{slice.page + 1} of {slice.pages}</span>
+      <button className="action" disabled={slice.page + 1 === slice.pages} onClick={() => onChange(slice.page + 1)}>Next</button>
+    </>}
   </nav>;
 }
 

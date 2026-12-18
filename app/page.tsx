@@ -8,6 +8,7 @@ import { addUserStudy, loadPersistedState, loadUserStudies, savePersistedState }
 import { loadApplications } from "@/lib/application-store";
 import { applyPersonalOverlay } from "@/lib/personal-overlay";
 import { sharedProfile } from "@/lib/share-link";
+import { readView } from "@/lib/url-state";
 import { AddStudyForm } from "@/components/add-study-form";
 import { APPLICATION_CHANGE_EVENT } from "@/components/call-log-form";
 import { isDefaultProfile, ProfilePanel } from "@/components/profile-panel";
@@ -101,7 +102,7 @@ export default function Home() {
     const restored = shared ?? loadPersistedState() ?? sanitizePersistedState(undefined);
     setProfile(restored.profile);
     setAssumptions(restored.assumptions);
-    setSortKey(restored.sortKey);
+    setSortKey(readView(window.location.search).sort ?? restored.sortKey);
     setBackupCareHubs(restored.backup_care_hubs);
     setUserStudies(loadUserStudies());
     setApplications(loadApplications());

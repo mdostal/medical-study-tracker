@@ -156,7 +156,7 @@ export function ProfilePanel({
               ? "Using the example profile — edit it below"
               : "Your profile"}
           </p>
-          <p className="mt-0.5 max-w-[70ch] text-[0.8125rem] text-muted-foreground">
+          <p className="mt-0.5 max-w-[70ch] text-sm text-muted-foreground">
             {usingExample
               ? "Use the example to explore or enter your details to check published criteria."
               : "Matches use these details. Reset restores the example and clears your cost settings."}
@@ -322,12 +322,12 @@ export function ProfilePanel({
       <details className="profile-group" open>
         <summary>Travel</summary>
         <div className="group-body">
-        <Field label="Home base (any city, optional)">
+        <Field label="Home base (optional)">
           <Input
-            aria-label="Home base (any city, optional)"
+            aria-label="Home base (optional)"
             list={HOME_BASE_DATALIST_ID}
             type="text"
-            placeholder="e.g. Seattle, WA — blank lists every study"
+            placeholder="e.g. Seattle, WA"
             value={homeBaseText}
             onChange={(e) => handleHomeBaseChange(e.target.value)}
             className="w-52 text-sm"
@@ -438,7 +438,7 @@ export function ProfilePanel({
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
-                <p className="max-w-xs text-[0.8125rem] leading-snug text-muted-foreground">
+                <p className="max-w-xs text-sm leading-snug text-muted-foreground">
                   This is your own input, not a fact about any clinic or city —
                   mark a city only if you personally have a friend, family
                   member, or partner who could cover backup care there. Nothing

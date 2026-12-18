@@ -346,3 +346,14 @@ body:has(dialog[open]) {overflow:hidden;}
   .lead-study { grid-template-columns:minmax(0,1fr); }
   .lead-study .net { text-align:left; border-top:1px solid #537472; padding-top:12px; }
 }
+
+/* Power-user layer: keyboard shortcut sheet, rows-per-page control, legend note. */
+.shortcuts { display:grid; gap:10px; margin:0; }
+.shortcuts > div { display:flex; align-items:center; gap:16px; padding-block:6px; border-bottom:1px solid var(--border); }
+.shortcuts dt { min-width:84px; }
+.shortcuts dd { margin:0; }
+kbd { display:inline-block; min-width:28px; padding:2px 8px; border:1px solid var(--input); border-bottom-width:2px; border-radius:6px; background:var(--muted); font:600 14px var(--font-geist-mono),monospace; text-align:center; }
+.pager { flex-wrap:wrap; }
+.pager .sort select { min-height:44px; }
+.legend .note { flex-basis:100%; }
+.lead-study .eyebrow { font-size:13px; }
