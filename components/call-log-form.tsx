@@ -140,7 +140,7 @@ export function CallLogForm({
           {kind === "call" ? "Log a call" : "Log an update"} -- {studyId}
         </h3>
         {onClose && (
-          <Button variant="ghost" size="xs" onClick={onClose} className="font-mono text-[0.8125rem]">
+          <Button variant="ghost" size="xs" onClick={onClose} className="text-sm">
             close
           </Button>
         )}
@@ -159,7 +159,7 @@ export function CallLogForm({
             type="date"
             value={inputs.date}
             onChange={(e) => set("date", e.target.value)}
-            className="font-mono text-[0.8125rem]"
+            className="text-sm"
           />
         </Field>
         <Field label="Who (role, not a name)">
@@ -167,7 +167,7 @@ export function CallLogForm({
             value={inputs.who}
             onChange={(e) => set("who", e.target.value)}
             placeholder={kind === "call" ? "e.g. clinic coordinator" : "e.g. myself, via the form"}
-            className="font-mono text-[0.8125rem]"
+            className="text-sm"
           />
         </Field>
         <Field label="Summary">
@@ -179,7 +179,7 @@ export function CallLogForm({
                 ? "e.g. confirmed screening slot, went over the 5 questions"
                 : "e.g. submitted the registration form, no confirmation email yet"
             }
-            className="font-mono text-[0.8125rem]"
+            className="text-sm"
           />
         </Field>
       </div>
@@ -235,7 +235,7 @@ export function CallLogForm({
           value={inputs.payoutNote}
           onChange={(e) => set("payoutNote", e.target.value)}
           placeholder="e.g. end of confinement, mailed check"
-          className="font-mono text-[0.8125rem]"
+          className="text-sm"
         />
       </Field>
 
@@ -272,7 +272,7 @@ export function CallLogForm({
         </Field>
       </div>
 
-      <Button size="sm" onClick={save} disabled={!canSave} className="font-mono text-[0.8125rem]">
+      <Button size="sm" onClick={save} disabled={!canSave} className="text-sm">
         {kind === "call" ? "save call log entry" : "save update"}
       </Button>
 
@@ -284,7 +284,7 @@ export function CallLogForm({
           </p>
           {shareable.length > 0 && (
             <div className="space-y-1.5">
-              <p className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+              <p className="text-sm font-medium text-muted-foreground">
                 Optional · Post only this field to a public GitHub issue
               </p>
               {shareable.map((row) => {
@@ -299,7 +299,7 @@ export function CallLogForm({
                       size="xs"
                       onClick={() => share(row.field, row.value)}
                       disabled={status === "sharing"}
-                      className="font-mono text-[0.8125rem]"
+                      className="text-sm"
                     >
                       {status === "sharing" ? "sharing…" : "share with everyone"}
                     </Button>
@@ -328,7 +328,7 @@ export function CallLogForm({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <Label className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+      <Label className="text-sm font-medium text-muted-foreground">
         {label}
       </Label>
       {children}

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { themeWipe } from "@/lib/motion";
 
 // Light/dark/system toggle (story: dark-mode-and-ui-polish). Persistence and
 // "defaults to system preference on first visit" are both handled by
@@ -20,6 +21,14 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  // Where the wipe starts: the pointer, or the focused button for keyboard users.
+  const origin = useRef<{ x: number; y: number } | undefined>(undefined);
+  const remember = (event: React.PointerEvent | React.KeyboardEvent) => {
+    const box = (event.target as HTMLElement).getBoundingClientRect();
+    origin.current = "clientX" in event && event.clientX
+      ? { x: event.clientX, y: event.clientY }
+      : { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  };
 
   useEffect(() => setMounted(true), []);
 
@@ -32,8 +41,18 @@ export function ThemeToggle() {
       value={[theme ?? "system"]}
       onValueChange={(v) => {
         const next = v[0];
-        if (next) setTheme(next);
+        if (!next) return;
+        // The class change is applied here as well, so the wipe captures the new theme
+        // synchronously; next-themes applies the same class afterwards.
+        const dark = next === "dark" || (next === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        themeWipe(() => {
+          document.documentElement.classList.toggle("dark", dark);
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          setTheme(next);
+        }, origin.current);
       }}
+      onPointerDownCapture={remember}
+      onKeyDownCapture={remember}
       variant="outline"
       size="sm"
       aria-label="Theme"

@@ -27,7 +27,7 @@ function StudyLink({ study }: {study: ScoredStudy}) {
 function ScheduleView({ schedule }: { schedule: NonNullable<StackSuggestion["schedule"]> }) {
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2 font-mono text-[0.8125rem] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
         <span>
           <b className="text-foreground">{fmtUSD(schedule.total_net_cash)}</b> combined net
         </span>
@@ -48,11 +48,11 @@ function ScheduleView({ schedule }: { schedule: NonNullable<StackSuggestion["sch
             className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2"
           >
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="font-mono text-[0.8125rem]">
+              <Badge variant="outline" className="text-sm">
                 {i + 1}
               </Badge>
               <StudyLink study={leg.study}/>
-              <span className="font-mono text-[0.8125rem] text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 {leg.study.network} · {leg.study.city}
               </span>
             </div>
@@ -97,7 +97,7 @@ export function StackSuggesterPanel({ eligible }: { eligible: ScoredStudy[] }) {
         <div className="flex flex-col gap-1">
           <Label
             htmlFor="stack-target"
-            className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground"
+            className="text-sm font-medium text-muted-foreground"
           >
             Cash target
           </Label>
@@ -113,7 +113,7 @@ export function StackSuggesterPanel({ eligible }: { eligible: ScoredStudy[] }) {
             />
           </div>
         </div>
-        <Button type="submit" size="sm" className="font-mono text-[0.8125rem]">
+        <Button type="submit" size="sm" className="text-sm">
           Find a sequence
         </Button>
       </form>

@@ -82,7 +82,7 @@ export function CorrectionForm({
         <h3 className="font-mono text-[0.8125rem] font-semibold uppercase tracking-wide text-muted-foreground">
           Report a correction -- {studyId}
         </h3>
-        <Button variant="ghost" size="xs" onClick={onClose} className="font-mono text-[0.8125rem]">
+        <Button variant="ghost" size="xs" onClick={onClose} className="text-sm">
           close
         </Button>
       </div>
@@ -96,7 +96,7 @@ export function CorrectionForm({
 
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">
-          <Label htmlFor={`field-${studyId}`} className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+          <Label htmlFor={`field-${studyId}`} className="text-sm font-medium text-muted-foreground">
             Field
           </Label>
           <select
@@ -118,7 +118,7 @@ export function CorrectionForm({
         </div>
 
         <div className="flex flex-col gap-1">
-          <Label htmlFor={`value-${studyId}`} className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+          <Label htmlFor={`value-${studyId}`} className="text-sm font-medium text-muted-foreground">
             Actual value
           </Label>
           <Input
@@ -131,7 +131,7 @@ export function CorrectionForm({
         </div>
 
         <div className="flex min-w-[min(100%,200px)] flex-1 flex-col gap-1">
-          <Label htmlFor={`note-${studyId}`} className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+          <Label htmlFor={`note-${studyId}`} className="text-sm font-medium text-muted-foreground">
             Note (optional)
           </Label>
           <Input
@@ -139,12 +139,12 @@ export function CorrectionForm({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="e.g. Updated listing"
-            className="font-mono text-[0.8125rem]"
+            className="text-sm"
             maxLength={500}
           />
         </div>
 
-        <Button size="sm" onClick={submit} disabled={!canSubmit} className="font-mono text-[0.8125rem]">
+        <Button size="sm" onClick={submit} disabled={!canSubmit} className="text-sm">
           {submitting ? "submitting…" : "submit correction"}
         </Button>
       </div>

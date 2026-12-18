@@ -42,7 +42,7 @@ function Field({
 }) {
   return (
     <fieldset className="flex min-w-0 flex-col gap-1">
-      <legend className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+      <legend className="text-sm font-medium text-foreground">
         {label}
       </legend>
       {children}
@@ -146,7 +146,7 @@ export function ProfilePanel({
         <div className="w-full">
           <p
             className={cn(
-              "font-mono text-[0.8125rem] font-semibold uppercase tracking-wide",
+              "text-sm font-semibold uppercase tracking-wide",
               usingExample
                 ? "text-[var(--warning)]"
                 : "text-primary",
@@ -236,7 +236,7 @@ export function ProfilePanel({
             computeBmi) -- nobody knows their own BMI off the top of their
             head, so there is no input for it, only this read-only display. */}
         <Field label="BMI (calculated)">
-          <div className="flex h-8 w-16 items-center rounded-lg border border-dashed border-input bg-muted/40 px-2 font-mono text-[0.8125rem] tabular-nums text-muted-foreground">
+          <div className="flex h-8 w-16 items-center rounded-lg border border-dashed border-input bg-muted/40 px-2 text-sm tabular-nums text-muted-foreground">
             {profile.bmi || "—"}
           </div>
         </Field>
@@ -252,12 +252,12 @@ export function ProfilePanel({
             variant="outline"
             size="sm"
           >
-            <ToggleGroupItem value="male" className="font-mono text-[0.8125rem]">
+            <ToggleGroupItem value="male" className="text-sm">
               male
             </ToggleGroupItem>
             <ToggleGroupItem
               value="female"
-              className="font-mono text-[0.8125rem]"
+              className="text-sm"
             >
               female
             </ToggleGroupItem>
@@ -290,7 +290,7 @@ export function ProfilePanel({
             onPressedChange={(pressed) => setProfile("smoker", pressed)}
             variant="outline"
             size="sm"
-            className="font-mono text-[0.8125rem]"
+            className="text-sm"
           >
             {profile.smoker ? "yes" : "no"}
           </Toggle>
@@ -312,14 +312,16 @@ export function ProfilePanel({
             }}
             variant="outline"
             size="sm"
-            className="font-mono text-[0.8125rem]"
+            className="text-sm"
           >
             {profile.conditions?.includes("high_cholesterol") ? "yes" : "no"}
           </Toggle>
         </Field>
       </div>
 
-      <div className="flex flex-wrap items-end gap-5 rounded-xl border bg-card p-4">
+      <details className="profile-group" open>
+        <summary>Travel</summary>
+        <div className="group-body">
         <Field label="Home base (any city, optional)">
           <Input
             aria-label="Home base (any city, optional)"
@@ -328,7 +330,7 @@ export function ProfilePanel({
             placeholder="e.g. Seattle, WA — blank lists every study"
             value={homeBaseText}
             onChange={(e) => handleHomeBaseChange(e.target.value)}
-            className="w-52 font-mono text-[0.8125rem]"
+            className="w-52 text-sm"
           />
           <datalist id={HOME_BASE_DATALIST_ID}>
             {US_CITIES.map((c) => (
@@ -363,6 +365,11 @@ export function ProfilePanel({
           />
         </Field>
 
+        </div>
+      </details>
+      <details className="profile-group" open>
+        <summary>Backup care</summary>
+        <div className="group-body">
         <Field label="Free care up to (nights)">
           <Input
             aria-label="Free care up to (nights)"
@@ -385,7 +392,7 @@ export function ProfilePanel({
             }
             variant="outline"
             size="sm"
-            className="font-mono text-[0.8125rem]"
+            className="text-sm"
           >
             {assumptions.has_dependents_needing_care ? "yes" : "no"}
           </Toggle>
@@ -425,7 +432,7 @@ export function ProfilePanel({
                     <ToggleGroupItem
                       key={h.hub}
                       value={h.hub}
-                      className="font-mono text-[0.8125rem]"
+                      className="text-sm"
                     >
                       {h.city}
                     </ToggleGroupItem>
@@ -442,6 +449,11 @@ export function ProfilePanel({
           </>
         )}
 
+        </div>
+      </details>
+      <details className="profile-group">
+        <summary>Ranking priorities <span>Advanced</span></summary>
+        <div className="group-body">
         <Field label="Weight: net cash">
           <div className="flex w-28 items-center gap-2">
             <Slider
@@ -452,7 +464,7 @@ export function ProfilePanel({
               value={Math.round(assumptions.w_net * 100)}
               onValueChange={(v) => set("w_net", (v as number) / 100)}
             />
-            <span className="w-8 shrink-0 font-mono text-[0.8125rem] tabular-nums text-muted-foreground">
+            <span className="w-8 shrink-0 text-sm tabular-nums text-muted-foreground">
               {Math.round(assumptions.w_net * 100)}%
             </span>
           </div>
@@ -468,7 +480,7 @@ export function ProfilePanel({
               value={Math.round(assumptions.w_velocity * 100)}
               onValueChange={(v) => set("w_velocity", (v as number) / 100)}
             />
-            <span className="w-8 shrink-0 font-mono text-[0.8125rem] tabular-nums text-muted-foreground">
+            <span className="w-8 shrink-0 text-sm tabular-nums text-muted-foreground">
               {Math.round(assumptions.w_velocity * 100)}%
             </span>
           </div>
@@ -484,7 +496,7 @@ export function ProfilePanel({
               value={Math.round(assumptions.w_downtime * 100)}
               onValueChange={(v) => set("w_downtime", (v as number) / 100)}
             />
-            <span className="w-8 shrink-0 font-mono text-[0.8125rem] tabular-nums text-muted-foreground">
+            <span className="w-8 shrink-0 text-sm tabular-nums text-muted-foreground">
               {Math.round(assumptions.w_downtime * 100)}%
             </span>
           </div>
@@ -506,7 +518,7 @@ export function ProfilePanel({
               <ToggleGroupItem
                 key={opt.key}
                 value={opt.key}
-                className="font-mono text-[0.8125rem]"
+                className="text-sm"
               >
                 {opt.label}
               </ToggleGroupItem>
@@ -518,11 +530,12 @@ export function ProfilePanel({
           variant="outline"
           size="sm"
           onClick={() => {if (window.confirm("Reset profile, costs, care coverage and ranking settings to the example?")) onReset();}}
-          className="font-mono text-[0.8125rem]"
+          className="text-sm"
         >
-          reset
+          Reset to example
         </Button>
-      </div>
+        </div>
+      </details>
     </div>
   );
 }

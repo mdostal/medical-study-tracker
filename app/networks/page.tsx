@@ -118,6 +118,9 @@ function PhoneLink({ value }: { value: string | undefined }) {
 }
 
 function NetworkCard({ network }: { network: Network }) {
+  // One site that shares the network's portal and phone needs no disclosure.
+  const only = network.sites.length === 1 ? network.sites[0] : undefined;
+  const single = only && (!only.portal || only.portal === network.portal) && (!only.phone || only.phone === network.phone) ? only : undefined;
   return (
     <div className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -138,7 +141,7 @@ function NetworkCard({ network }: { network: Network }) {
             </span>
           )}
           {network.verified && network.verified !== "pending" && (
-            <span className="font-mono text-[0.8125rem] text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               verified {network.verified}
             </span>
           )}
@@ -156,11 +159,20 @@ function NetworkCard({ network }: { network: Network }) {
         </div>
       </div>
 
+      {single ? (
+        <p className="text-sm">
+          <span className="text-muted-foreground">Location </span>
+          {single.city}, {single.state}
+          {single.country && single.country !== "US" ? ` (${single.country})` : ""}
+          {single.phase ? ` · ${single.phase}` : ""}
+          {single.hub ? <span className="text-muted-foreground"> · hub {single.hub}</span> : null}
+        </p>
+      ) : (
       <details className="rounded-lg border p-3">
         <summary>Locations ({network.sites.length})</summary>
         <table className="w-full table-fixed text-left text-[0.8125rem]">
           <thead>
-            <tr className="border-b bg-muted/40 font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b bg-muted/40 text-sm font-medium text-muted-foreground">
               <th className="px-3 py-1.5 font-medium">Site</th>
               <th className="px-3 py-1.5 font-medium">Hub</th>
               <th className="px-3 py-1.5 font-medium">Portal</th>
@@ -174,7 +186,7 @@ function NetworkCard({ network }: { network: Network }) {
                   {site.city}, {site.state}
                   {site.country && site.country !== "US" ? ` (${site.country})` : ""}
                   {site.phase && (
-                    <div className="font-mono text-[0.8125rem] text-muted-foreground">
+                    <div className="text-sm text-muted-foreground">
                       {site.phase}
                     </div>
                   )}
@@ -193,6 +205,7 @@ function NetworkCard({ network }: { network: Network }) {
           </tbody>
         </table>
       </details>
+      )}
 
       {network.notes && (
         <p className="text-[0.8125rem] text-muted-foreground">{network.notes}</p>
@@ -214,7 +227,7 @@ function DiscoveredNetworkCard({ network }: { network: DiscoveredNetwork }) {
           discovered — not yet verified
         </span>
       </div>
-      <p className="font-mono text-[0.8125rem] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {network.sites
           .map((s) => `${s.city}, ${s.state}${s.country && s.country !== "US" ? ` (${s.country})` : ""}`)
           .join(" · ")}

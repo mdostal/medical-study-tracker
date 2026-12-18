@@ -5,6 +5,7 @@ import type { Application, ScoredStudy } from "@/lib/types";
 import Link from "next/link";
 import { ChevronDown, List, Table2, SlidersHorizontal, Bookmark, Check } from "lucide-react";
 import { trackStudy } from "@/lib/application-store";
+import { AnimatedNumber } from "@/components/animated-number";
 import { isEligible } from "@/lib/scoring";
 import { fmtGross, fmtPerDay, fmtPerMonth, fmtUSD } from "@/lib/format";
 import {
@@ -170,7 +171,7 @@ function CallToApplyBadge({ phone, networkUrl }: { phone?: string; networkUrl?: 
           target="_blank"
           rel="noopener noreferrer"
           title="The network's general/homepage or search page -- not a page for this specific study."
-          className="font-mono text-[0.8125rem] text-muted-foreground underline decoration-dotted hover:text-foreground"
+          className="text-sm text-muted-foreground underline decoration-dotted hover:text-foreground"
         >
           network info (not a study page) &rarr;
         </a>
@@ -254,7 +255,7 @@ function CorrectionTrigger({ studyId, network }: { studyId: string; network: str
         aria-expanded={open}
         aria-label={`${open ? "Cancel" : "Report"} a correction for ${studyId}`}
         onClick={() => setOpen((o) => !o)}
-        className="font-mono text-[0.8125rem] text-muted-foreground underline decoration-dotted hover:text-foreground"
+        className="text-sm text-muted-foreground underline decoration-dotted hover:text-foreground"
       >
         {open ? "cancel" : "report a correction"}
       </button>
@@ -271,7 +272,7 @@ function TripBadge({ drivable }: { drivable: boolean }) {
   return (
     <span
       className={cn(
-        "font-mono text-[0.8125rem]",
+        "text-sm",
         drivable ? "text-primary" : "text-muted-foreground"
       )}
     >
@@ -337,7 +338,7 @@ function buildColumnRender(
           ) : (
             <span className="font-medium">{s.id}</span>
           )}
-          <div className="font-mono text-[0.8125rem] text-muted-foreground">
+          <div className="text-sm text-muted-foreground">
             {s.network} · {s.city}, {s.state}
             {s.hub ? ` · ${s.hub}` : ""}
           </div>
@@ -543,7 +544,7 @@ function FilterSelect<T extends string>({
 }) {
   return (
     <label className="flex flex-col gap-0.5">
-      <span className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+      <span className="text-sm font-medium text-muted-foreground">
         {label}
       </span>
       <select
@@ -617,8 +618,11 @@ export function RankedTable({
     setPage(0);
     setExcludedPage(0);
   }
+  const [fresh, setFresh] = useState("");
   function track(study: ScoredStudy) {
-    setMessage(trackStudy(study)
+    const saved = trackStudy(study);
+    if (saved) setFresh(study.id);
+    setMessage(saved
       ? `${study.id} saved to Applications on this device.`
       : "Unable to save. Enable browser storage and try again.");
   }
@@ -690,6 +694,12 @@ export function RankedTable({
   const matches = pageSlice(filteredEligible, page);
   const excluded = pageSlice(filteredBlocked, excludedPage);
   const lead = filteredEligible[0];
+  const sortLabel = SORT_OPTIONS.find((o) => o.key === sortKey)?.label ?? "Score";
+  const leadReason = tableSort
+    ? `First when sorted by ${LABEL_BY_ID[tableSort.column]}`
+    : sortKey === "score"
+      ? "Best overall score: net kept, velocity and downtime, weighted by your priorities"
+      : `Highest ${sortLabel.toLowerCase()} in this view`;
 
   return (
     <div className="rankings">
@@ -698,7 +708,7 @@ export function RankedTable({
         <span>Saved in this browser · No account</span>
         <Link href="/about">How rankings work</Link>
       </div>
-      {lead && <LeadStudy study={lead} />}
+      {lead && <LeadStudy study={lead} reason={leadReason} />}
       <header className="results-header">
         <h2 aria-live="polite">
           {showEligibleSection ? `${filteredEligible.length} potential ${filteredEligible.length === 1 ? "match" : "matches"}` : "Excluded studies"}
@@ -729,6 +739,11 @@ export function RankedTable({
 )}
         </div>
       </header>
+      {showEligibleSection && !table && <p className="legend">
+        <span><b>Net kept</b> pay after travel and care</span>
+        <span><b>Velocity</b> net pay per 30 days until you are paid</span>
+        <span><b>Downtime</b> net pay per day committed</span>
+      </p>}
       {filterOpen && (
         <div className="filter-bar flex flex-wrap items-end gap-3">
           <FilterSelect
@@ -766,7 +781,7 @@ export function RankedTable({
             <button
               type="button"
               onClick={() => setFilters(DEFAULT_FILTERS)}
-              className="self-end pb-1.5 font-mono text-[0.8125rem] text-muted-foreground underline decoration-dotted hover:text-foreground"
+              className="self-end pb-1.5 text-sm text-muted-foreground underline decoration-dotted hover:text-foreground"
             >
               clear filters
             </button>
@@ -796,7 +811,7 @@ export function RankedTable({
                       scope="col"
                       aria-sort={active ? tableSort?.dir === "asc" ? "ascending" : "descending" : undefined}
                       className={cn(
-                        "font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground",
+                        "text-sm font-medium text-muted-foreground",
                         align === "right" && "text-right",
                         col.id === "flags" && "whitespace-normal",
                       )}
@@ -868,7 +883,7 @@ export function RankedTable({
                     <span><small>Velocity</small>{fmtPerMonth(study.cash_velocity)}</span>
                     <span><small>Downtime</small>{fmtPerDay(study.downtime_rate)}</span>
                     <span><small>Stay</small>{study.nights_estimated ? "~" : ""}{study.inpatient_nights == null ? "Unknown" : study.inpatient_nights + " nights"}</span>
-                    <span className="expand">{tracked && <Check aria-label="Tracked"/>} Details <ChevronDown/></span>
+                    <span className="expand">{tracked && <Check aria-label="Tracked" className={cn("tick", fresh === study.id && "draw")}/>} Details <ChevronDown/></span>
                   </summary>
                   <div className="breakdown">
                     <dl>
@@ -927,15 +942,16 @@ function Pager({slice, onChange, name}: {slice: ReturnType<typeof pageSlice>; on
   </nav>;
 }
 
-function LeadStudy({study}: {study: ScoredStudy}) {
+function LeadStudy({study, reason}: {study: ScoredStudy; reason: string}) {
   return <section className="lead-study" aria-label="First ranked study">
     <div>
       <p className="eyebrow">Top result · {study.id}</p>
       <h2>{study.network}</h2>
+      <p className="why">{reason}</p>
       <p>{study.city}, {study.state} · {study.settle_days} days to payment{study.payout_unconfirmed && " (estimated)"}</p>
     </div>
     <div className="net">
-      <p>Estimated net kept</p><strong>{fmtUSD(study.net_cash)}</strong>
+      <p>Estimated net kept</p><strong><AnimatedNumber value={study.net_cash} format={fmtUSD} /></strong>
       <p>{fmtUSD(study.pay_usd)} gross − {fmtUSD(study.travel_cost)} travel − {fmtUSD(study.backup_care_cost)} care</p>
     </div>
   </section>;

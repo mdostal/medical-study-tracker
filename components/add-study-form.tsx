@@ -166,7 +166,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
 
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex min-w-[min(100%,240px)] flex-1 flex-col gap-1">
-          <Label htmlFor="listing-url" className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+          <Label htmlFor="listing-url" className="text-sm font-medium text-muted-foreground">
             Study URL
           </Label>
           <Input
@@ -176,14 +176,14 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
             onChange={(e) => setUrl(e.target.value)}
           />
         </div>
-        <Button size="sm" onClick={lookUp} disabled={looking} className="font-mono text-[0.8125rem]">
+        <Button size="sm" onClick={lookUp} disabled={looking} className="text-sm">
           {looking ? "looking up…" : "look up"}
         </Button>
         <Button
           variant="outline"
           size="sm"
           onClick={() => { setAddedMessage(null); setShowForm(true); }}
-          className="font-mono text-[0.8125rem]"
+          className="text-sm"
         >
           skip to manual entry
         </Button>
@@ -232,10 +232,10 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
                 size="sm"
                 className="flex-wrap"
               >
-                <ToggleGroupItem value="USD" className="font-mono text-[0.8125rem]">
+                <ToggleGroupItem value="USD" className="text-sm">
                   USD
                 </ToggleGroupItem>
-                <ToggleGroupItem value="CAD" className="font-mono text-[0.8125rem]">
+                <ToggleGroupItem value="CAD" className="text-sm">
                   CAD
                 </ToggleGroupItem>
               </ToggleGroup>
@@ -303,13 +303,13 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
                 size="sm"
                 className="flex-wrap"
               >
-                <ToggleGroupItem value="M/F" className="font-mono text-[0.8125rem]">
+                <ToggleGroupItem value="M/F" className="text-sm">
                   M/F
                 </ToggleGroupItem>
-                <ToggleGroupItem value="male" className="font-mono text-[0.8125rem]">
+                <ToggleGroupItem value="male" className="text-sm">
                   M only
                 </ToggleGroupItem>
-                <ToggleGroupItem value="female" className="font-mono text-[0.8125rem]">
+                <ToggleGroupItem value="female" className="text-sm">
                   F only
                 </ToggleGroupItem>
               </ToggleGroup>
@@ -325,13 +325,13 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
                 size="sm"
                 className="flex-wrap"
               >
-                <ToggleGroupItem value="non" className="font-mono text-[0.8125rem]">
+                <ToggleGroupItem value="non" className="text-sm">
                   non
                 </ToggleGroupItem>
-                <ToggleGroupItem value="any" className="font-mono text-[0.8125rem]">
+                <ToggleGroupItem value="any" className="text-sm">
                   any
                 </ToggleGroupItem>
-                <ToggleGroupItem value="smoker-only" className="font-mono text-[0.8125rem]">
+                <ToggleGroupItem value="smoker-only" className="text-sm">
                   smoker-only
                 </ToggleGroupItem>
               </ToggleGroup>
@@ -345,7 +345,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
             </FormField>
           </div>
 
-          <Button size="sm" onClick={confirmAdd} className="font-mono text-[0.8125rem]">
+          <Button size="sm" onClick={confirmAdd} className="text-sm">
             add to my list
           </Button>
         </div>
@@ -357,7 +357,7 @@ export function AddStudyForm({ onAdd }: { onAdd: (study: Study) => void }) {
 function FormField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <Label className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+      <Label className="text-sm font-medium text-muted-foreground">
         {label}
       </Label>
       {children}

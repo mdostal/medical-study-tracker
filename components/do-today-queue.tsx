@@ -61,7 +61,7 @@ function joinRows(studies: Study[], applications: Application[]): Row[] {
 function UrgencyBadge({ urgency }: { urgency?: Urgency }) {
   if (!urgency || urgency === "normal") {
     return (
-      <span className="inline-block rounded border border-border px-1.5 py-0.5 font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+      <span className="inline-block rounded border border-border px-1.5 py-0.5 text-sm font-medium text-muted-foreground">
         normal
       </span>
     );
@@ -112,7 +112,7 @@ function DoTodayAction({ application }: { application: Application }) {
   }
 
   return (
-    <span className="font-mono text-[0.8125rem] text-muted-foreground">
+    <span className="text-sm text-muted-foreground">
       {application.next_action ?? "no phone/scheduler on file"}
     </span>
   );
@@ -164,7 +164,7 @@ function ReCallPrompts({ rows }: { rows: Row[] }) {
           >
             <div className="min-w-0">
               <div className="font-medium">{study.id}</div>
-              <div className="font-mono text-[0.8125rem] text-muted-foreground">
+              <div className="text-sm text-muted-foreground">
                 {study.network} &middot; no movement in {STALE_AFTER_BUSINESS_DAYS}+ business days
                 -- worth a re-call
               </div>
@@ -200,7 +200,7 @@ function DoTodayList({ rows }: { rows: Row[] }) {
           >
             <div className="min-w-0">
               <div className="font-medium">{study.id}</div>
-              <div className="font-mono text-[0.8125rem] text-muted-foreground">
+              <div className="text-sm text-muted-foreground">
                 {study.network} &middot; {study.city}, {study.state} &middot;{" "}
                 {fmtGross(study.pay_gross, study.currency)}
               </div>

@@ -133,7 +133,7 @@ function telHref(phone: string): string {
 function UrgencyBadge({ urgency }: { urgency?: Urgency }) {
   if (!urgency || urgency === "normal") {
     return (
-      <span className="inline-block rounded border border-border px-1.5 py-0.5 font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+      <span className="inline-block rounded border border-border px-1.5 py-0.5 text-sm font-medium text-muted-foreground">
         normal
       </span>
     );
@@ -160,7 +160,7 @@ function BusinessHoursBadge({ tz }: { tz?: string }) {
   const result = isCallableNow(tz);
   if (!result.known) {
     return (
-      <span className="inline-block rounded border border-dashed border-border px-1.5 py-0.5 font-mono text-[0.8125rem] text-muted-foreground">
+      <span className="inline-block rounded border border-dashed border-border px-1.5 py-0.5 text-sm text-muted-foreground">
         hours unknown
       </span>
     );
@@ -213,7 +213,7 @@ function DoAction({ application }: { application: Application }) {
             Book directly &rarr;
           </a>
         ) : (
-          <span className="font-mono text-[0.8125rem] text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             no scheduler link on file
           </span>
         )}
@@ -228,7 +228,7 @@ function DoAction({ application }: { application: Application }) {
         {contact.phone ? (
           <PhoneLink phone={contact.phone} label="Call to push" />
         ) : (
-          <span className="font-mono text-[0.8125rem] text-muted-foreground">no phone on file</span>
+          <span className="text-sm text-muted-foreground">no phone on file</span>
         )}
       </div>
     );
@@ -241,7 +241,7 @@ function DoAction({ application }: { application: Application }) {
       <span className="inline-block rounded border border-amber-600/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] text-[var(--warning)]">
         no email confirmation
       </span>
-      <span className="font-mono text-[0.8125rem] text-muted-foreground">
+      <span className="text-sm text-muted-foreground">
         {next_action ?? "confirm submission manually"}
       </span>
       {contact.phone && <PhoneLink phone={contact.phone} label="or call" />}
@@ -422,7 +422,7 @@ function DetailPanel({
       {notes && <p className="text-muted-foreground">{notes}</p>}
 
       <div>
-        <div className="mb-1 font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+        <div className="mb-1 text-sm font-medium text-muted-foreground">
           Call log
         </div>
         {call_log.length === 0 ? (
@@ -431,7 +431,7 @@ function DetailPanel({
           <ul className="space-y-1.5">
             {call_log.map((entry, i) => (
               <li key={i} className="min-w-0 border-l-2 border-border pl-2">
-                <div className="font-mono text-[0.8125rem] text-muted-foreground">
+                <div className="text-sm text-muted-foreground">
                   {entry.date} · {entry.who}
                 </div>
                 <div>{entry.summary}</div>
@@ -453,6 +453,11 @@ function EmptyState() {
         Open Details on a ranking and choose Track application.
         Come back here to record calls, check deadlines and update your status.
       </p>
+      <ol className="stages" aria-label="The stages you can track">
+        {["Identified", "Applied or booked", "Phone screen", "Screening visit", "Enrolled", "Paid"].map((stage) => (
+          <li key={stage}>{stage}</li>
+        ))}
+      </ol>
       <Link className="action primary" href="/">Browse rankings →</Link>
     </section>
   );
@@ -528,22 +533,22 @@ export function ChasePipelineTable({ studies }: { studies: Study[] }) {
           <Table className="min-w-[820px] text-[0.8125rem]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-sm font-medium text-muted-foreground">
                   Study
                 </TableHead>
-                <TableHead className="text-right font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-right text-sm font-medium text-muted-foreground">
                   Pay
                 </TableHead>
-                <TableHead className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-sm font-medium text-muted-foreground">
                   Do
                 </TableHead>
-                <TableHead className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-sm font-medium text-muted-foreground">
                   Urgency
                 </TableHead>
-                <TableHead className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-sm font-medium text-muted-foreground">
                   Hours
                 </TableHead>
-                <TableHead className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-sm font-medium text-muted-foreground">
                   Status
                 </TableHead>
               </TableRow>
@@ -568,7 +573,7 @@ export function ChasePipelineTable({ studies }: { studies: Study[] }) {
                         >
                           {row.study.id} · {isOpen ? "Hide details" : "Details & log"}
                         </button>
-                        <div className="font-mono text-[0.8125rem] text-muted-foreground">
+                        <div className="text-sm text-muted-foreground">
                           {row.study.network} · {row.study.city}, {row.study.state} ·{" "}
                           {CHANNEL_LABEL[row.application.channel]}
                         </div>

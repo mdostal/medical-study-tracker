@@ -198,8 +198,10 @@ body:has(dialog[open]) {overflow:hidden;}
   .wordmark {font-size:16px;}
   .wordmark img {width:28px;}
   .masthead button {min-width:36px; min-height:44px;}
-  .destinations {display:grid;grid-template-columns:repeat(3,1fr);gap:0;}
+  .destinations {display:grid;grid-template-columns:repeat(4,1fr);gap:0;}
   .destinations a {justify-content:center;}
+  .destinations a.secondary {display:none;}
+  .more-menu {display:block;position:relative;}
   .ranking-context {gap:6px 10px; font-size:13px;}
   .toolbar {gap:8px;}
   .action,.sort select {padding-inline:10px;}
@@ -264,3 +266,76 @@ body:has(dialog[open]) {overflow:hidden;}
 .rankings thead {position:sticky;z-index:1;top:0;background:var(--muted);}
 .rankings th button, .rankings td :is(a,button) {display:inline-flex;align-items:center;min-height:44px;}
 .rankings td .mt-2:has(input) {width:340px;}
+
+/* Motion. One hero effect per view: the top-pick figure rolls, the theme wipes from its control,
+   a saved study draws its tick. Everything else is a short state change. All of it stops under
+   prefers-reduced-motion (the block above, plus the guards in lib/motion.ts). */
+.action, .sort select, [data-slot=button], .destinations a {
+  transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease, color .15s ease, transform .1s ease;
+}
+.action:active:not(:disabled), [data-slot=button]:active { transform: translateY(1px); }
+.expand svg:last-child { transition: transform .22s cubic-bezier(.2,.7,.2,1); }
+.study summary { transition: background-color .15s ease; }
+.study { interpolate-size: allow-keywords; }
+.study::details-content {
+  block-size: 0; overflow: clip;
+  transition: block-size .26s cubic-bezier(.2,.7,.2,1), content-visibility .26s allow-discrete;
+}
+.study[open]::details-content { block-size: auto; }
+.tick.draw path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw-tick .45s .05s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes draw-tick { to { stroke-dashoffset: 0; } }
+.tool-dialog[open] { animation: dialog-in .24s cubic-bezier(.2,.7,.2,1); }
+.tool-dialog[open]::backdrop { animation: backdrop-in .24s ease-out; }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(.985); } }
+@keyframes backdrop-in { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.lead-study, .study-list li { animation: rise .32s cubic-bezier(.2,.7,.2,1) backwards; }
+.study-list li:nth-child(2) { animation-delay: .03s; }
+.study-list li:nth-child(3) { animation-delay: .06s; }
+.study-list li:nth-child(n+4) { animation-delay: .09s; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: wipe .55s cubic-bezier(.2,.7,.2,1); }
+::view-transition-old(root) { z-index: 0; }
+::view-transition-new(root) { z-index: 1; }
+@keyframes wipe {
+  from { clip-path: circle(0 at var(--wipe-x, 50%) var(--wipe-y, 0)); }
+  to { clip-path: circle(150vmax at var(--wipe-x, 50%) var(--wipe-y, 0)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study::details-content { transition: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Profile dialog: grouped, sentence-case fields; advanced weights start collapsed. */
+.profile-group { margin-top:12px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+.profile-group > summary { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:48px; padding:0 16px; font-weight:650; list-style:none; }
+.profile-group > summary::-webkit-details-marker { display:none; }
+.profile-group > summary::after { content:""; width:8px; height:8px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); transition:transform .2s ease; margin-right:4px; }
+.profile-group[open] > summary::after { transform:rotate(-135deg); }
+.profile-group > summary span { margin-left:auto; font-size:13px; font-weight:500; color:var(--muted-foreground); }
+.profile-group .group-body { display:flex; flex-wrap:wrap; align-items:flex-end; gap:20px; padding:4px 16px 18px; }
+.tool-dialog legend { font-size:14px; }
+@media (prefers-reduced-motion: reduce) { .profile-group > summary::after { transition:none; } }
+
+/* Header "More" menu (narrow screens only) and result-list legend. */
+@media (min-width:761px) { .more-menu { display:none; } }
+.more-menu > summary { list-style:none; display:grid; align-items:center; justify-content:center; min-height:44px; font-size:14px; font-weight:500; color:var(--muted-foreground); }
+.more-menu > summary::-webkit-details-marker { display:none; }
+.more-menu[open] > summary { color:var(--primary); text-decoration:underline 2px; text-underline-offset:8px; }
+.more-menu > div { position:absolute; right:0; top:100%; z-index:5; min-width:180px; padding:6px; border:1px solid var(--border); border-radius:12px; background:var(--card); box-shadow:0 12px 32px -12px rgb(5 24 27 / .35); }
+.more-menu > div a { justify-content:flex-start; padding-inline:12px; }
+.legend { display:flex; flex-wrap:wrap; gap:4px 20px; margin:0 0 14px; font-size:14px; color:var(--muted-foreground); }
+.legend b { color:var(--foreground); font-weight:600; margin-right:4px; }
+.lead-study .why { margin:0 0 6px; font-size:15px; color:var(--mst-color-secondary); }
+@media (max-width:760px) { .legend { flex-direction:column; gap:2px; font-size:13.5px; } }
+
+/* Applications empty state: the pipeline a tracked study moves through. */
+.stages { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; padding:0; margin:0 0 4px; list-style:none; counter-reset:stage; }
+.stages li { counter-increment:stage; display:flex; align-items:center; gap:8px; padding:6px 12px; border:1px solid var(--border); border-radius:999px; background:var(--background); font-size:14px; font-weight:500; }
+.stages li::before { content:counter(stage); display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--primary); color:var(--primary-foreground); font-size:12px; font-weight:650; }
+/* Selected states carry a shape as well as a fill. */
+.tool-dialog button[aria-pressed=true]::before { content:"✓"; margin-right:.35em; font-weight:700; }
+.masthead button[aria-pressed=true] { box-shadow:inset 0 -3px 0 currentColor; }
+/* Secondary text stays legible: 14px minimum. */
+.rank, .identity > span, .study small, .breakdown dt { font-size:14px; }
+.ranking-context a { font-weight:600; }

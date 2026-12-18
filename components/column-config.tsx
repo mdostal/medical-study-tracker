@@ -67,7 +67,7 @@ export function ColumnConfigMenu({
         type="button"
         variant="outline"
         size="sm"
-        className="font-mono text-[0.8125rem]"
+        className="text-sm"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
@@ -76,13 +76,13 @@ export function ColumnConfigMenu({
       {open && (
         <div className="absolute right-0 z-30 mt-1 w-60 rounded-md border bg-popover p-2 text-popover-foreground shadow-md">
           <div className="mb-1 flex items-center justify-between px-1">
-            <span className="font-mono text-[0.8125rem] uppercase tracking-wide text-muted-foreground">
+            <span className="text-sm font-medium text-muted-foreground">
               Columns
             </span>
             <button
               type="button"
               onClick={onReset}
-              className="font-mono text-[0.8125rem] text-muted-foreground underline decoration-dotted hover:text-foreground"
+              className="text-sm text-muted-foreground underline decoration-dotted hover:text-foreground"
             >
               reset
             </button>
