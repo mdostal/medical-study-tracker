@@ -67,6 +67,16 @@ prototype/
   net-value-model.html   working single-file prototype (ranks seed data live, tunable knobs)
 ```
 
+## Brand, design tokens and the project site
+
+- `brand/` holds the brand system (`brand-system.yaml`), the W3C design tokens (`tokens.json`), a brand
+  guide, a token preview and the logo exploration record. The shipped mark is `public/mark.svg`
+  (also `docs/mark.svg`), with 32/192 px PNG icons and an apple-touch icon.
+- `node scripts/brand-css.mjs` regenerates `app/brand.css` and `docs/brand.css` from `brand/tokens.json`;
+  `app/globals.css` and `docs/site.css` read those variables.
+- `docs/` is the GitHub Pages project site (`docs/index.html`, static, no build step). Preview it with
+  `python3 -m http.server --directory docs`. Pages must be enabled by a repo admin (source: `main`, folder `/docs`).
+
 ## Ground rule for data (learned the hard way)
 
 Study sites run heavy caching (W3 Total Cache etc.) and JS-render their listings. **A plain fetch

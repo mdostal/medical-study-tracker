@@ -33,14 +33,14 @@
   </header>
   <main>
     <div class="intro">
-      <section class="hero">
+      <section class="hero reveal">
         <p class="label">Paid clinical trials</p>
         <h1>How much of the pay will you keep?</h1>
         <p>Compare travel costs, backup care and days away. See which study could leave you with more money and which could pay you sooner.</p>
         <a class="button" href="https://tools.mdostal.com/study-tracker">Open the tracker ↗</a>
         <small>Free · No account · Saved in your browser</small>
       </section>
-      <section class="demo" aria-label="Interactive study comparison">
+      <section class="demo reveal" aria-label="Interactive study comparison">
         <p class="label">Try the rankings · Fictional studies</p>
         <h2>What matters most?</h2>
         <div id="choices" role="group" aria-label="Rank the example studies by" hidden>
@@ -58,6 +58,19 @@
         </div>
       </section>
     </div>
+    <section class="see">
+      <p class="label">The tracker</p>
+      <h2>One list, ranked by what you keep</h2>
+      <a class="shot" href="https://tools.mdostal.com/study-tracker" aria-label="Open the tracker. The preview shows its ranked list.">
+        <picture>
+          <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="shot-rankings-mobile-dark.png">
+          <source media="(max-width: 700px)" srcset="shot-rankings-mobile-light.png">
+          <source media="(prefers-color-scheme: dark)" srcset="shot-rankings-dark.png">
+          <img src="shot-rankings-light.png" width="1140" height="690" alt="The tracker's rankings page: a top result card showing Juniper Research with $8,450 estimated net kept, then ranked studies with net kept, velocity, downtime and stay length. All studies shown are fictional." loading="lazy">
+        </picture>
+      </a>
+      <p class="caption">Fictional studies and an example profile. Open the tracker to try your own numbers.</p>
+    </section>
     <section class="features">
       <p class="label">Inside the tracker</p>
       <h2>From shortlist to screening call</h2>
@@ -73,11 +86,31 @@
     <section class="process">
       <p class="label">How it works</p>
       <h2>Where the numbers come from</h2>
-      <ol class="grid">
-        <li><h3>Daily listings</h3><p>Scheduled checks refresh public network listings and archive closed studies. Missing details are flagged.</p></li>
-        <li><h3>Community checks</h3><p>Corrections create public GitHub issues. Independent matching reports build confidence. Disagreements stay visible.</p></li>
-        <li><h3>Local ranking</h3><p>Your browser applies your call notes, costs and weights. Net pay divided by time to payment gives velocity. Dividing by committed days gives the downtime rate.</p></li>
-      </ol>
+      <figure class="flow">
+        <div class="lane">
+          <h3>Public sources</h3>
+          <div class="node"><b>Network listings</b><small>Checked daily; closed studies are archived</small></div>
+          <div class="node"><b>Community corrections</b><small>Public GitHub issues, one per fix</small></div>
+        </div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="lane">
+          <h3>Open data in the repo</h3>
+          <div class="node"><b>Study list</b><small>Gaps are flagged, never guessed</small></div>
+          <div class="node"><b>Consensus</b><small>Matching reports add confidence; disagreements stay visible</small></div>
+        </div>
+        <span class="arrow" aria-hidden="true"></span>
+        <div class="lane local">
+          <h3>Your browser only</h3>
+          <div class="node"><b>Profile, costs, call notes</b><small>Stored on this device, no account</small></div>
+          <div class="node key"><b>Your ranking</b><small>Net kept · velocity · downtime</small></div>
+        </div>
+        <figcaption>Nothing in the right-hand column is sent anywhere. Two optional actions leave your browser: a URL lookup sends the listing address to the server, and a correction opens a public issue.</figcaption>
+      </figure>
+      <dl class="math">
+        <div><dt>Net kept</dt><dd>Gross pay − travel − backup care</dd></div>
+        <div><dt>Velocity</dt><dd>Net ÷ days until paid, shown per 30 days</dd></div>
+        <div><dt>Downtime rate</dt><dd>Net ÷ days committed, including follow-up</dd></div>
+      </dl>
     </section>
     <section class="start">
       <div>
@@ -101,7 +134,7 @@ npm run dev</code></pre>
     </aside>
   </main>
   <footer><b>Medical Study Tracker</b>
-    <nav aria-label="More"><a href="https://github.com/mdostal/medical-study-tracker">GitHub · MIT</a><a href="https://github.com/mdostal/medical-study-tracker/issues">Issues</a><a href="https://tools.mdostal.com">More tools</a></nav>
+    <nav aria-label="More"><a href="https://github.com/mdostal/medical-study-tracker">GitHub · MIT</a><a href="https://github.com/mdostal/medical-study-tracker/issues">Issues</a><a href="https://tools.mdostal.com">More tools</a><a href="https://www.buymeacoffee.com/mdostal">Support the project</a></nav>
   </footer>
 </body>
 </html>
