@@ -18,6 +18,8 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Vendored dostal-tools motion kit: copied, never edited here.
+      "lib/motion-kit.js",
     ],
   },
 ];
