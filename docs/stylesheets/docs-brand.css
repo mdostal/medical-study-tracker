@@ -1,0 +1,49 @@
+/* Maps the brand tokens (docs/brand.css, generated from brand/tokens.json) onto
+   mkdocs-material's palette so the docs match the landing page and the app. */
+@font-face {
+  font-family: Geist;
+  src: url("../geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --md-text-font: var(--mst-typography-font-body), system-ui, sans-serif;
+  --md-code-font: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--mst-color-primary);
+  --md-primary-fg-color--light: #2f8b79;
+  --md-primary-fg-color--dark: #004a3d;
+  --md-primary-bg-color: #ffffff;
+  --md-accent-fg-color: var(--mst-color-primary);
+  --md-default-bg-color: #ffffff;
+  --md-default-fg-color: var(--mst-color-neutral);
+  --md-typeset-a-color: var(--mst-color-primary);
+  --md-footer-bg-color: var(--mst-color-neutral);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 190;
+  --md-primary-fg-color: var(--mst-color-neutral);
+  --md-primary-fg-color--light: #1d4a52;
+  --md-primary-fg-color--dark: #0a1d21;
+  --md-primary-bg-color: #ffffff;
+  --md-accent-fg-color: var(--mst-color-secondary);
+  --md-default-bg-color: #0c2226;
+  --md-typeset-a-color: var(--mst-color-secondary);
+  --md-footer-bg-color: #0a1d21;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: var(--mst-typography-font-heading), system-ui, sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.md-header__button.md-logo img {
+  border-radius: var(--mst-border-radius-medium);
+}
