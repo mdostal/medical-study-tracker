@@ -39,6 +39,7 @@
 .md-typeset h1,
 .md-typeset h2,
 .md-typeset h3 {
+  color: var(--md-default-fg-color);
   font-family: var(--mst-typography-font-heading), system-ui, sans-serif;
   font-weight: 650;
   letter-spacing: -0.01em;

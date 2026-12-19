@@ -32,7 +32,7 @@ What it produced is published here instead, rewritten for a public reader:
 
 | What | Where |
 |---|---|
-| Scoring engine (pure, framework-free) | `lib/scoring.ts`, specified by [SCORING.md](../SCORING.md) |
+| Scoring engine (pure, framework-free) | `lib/scoring.ts`, specified by [How scoring works](../SCORING.md) |
 | App (Next.js 15, App Router) | `app/`, `components/` |
 | Seed data and network directory | `data/` |
 | Brand system and design tokens | `brand/` (`tokens.json` generates `app/brand.css` and `docs/brand.css`) |

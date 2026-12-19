@@ -1,7 +1,7 @@
 # Decision log
 
 The architecture calls that shaped the tool, newest context first. Where a decision overrides
-older wording in [REQUIREMENTS.md](../REQUIREMENTS.md), this log wins.
+older wording in the [product requirements](../REQUIREMENTS.md), this log wins.
 
 ## Rank by what you keep, not by headline pay
 
@@ -10,7 +10,7 @@ downtime rate (net per day of life committed), behind hard eligibility and feasi
 
 **Why:** "up to $" pay is the number every listing site sorts by, and it misleads. A $30k study that
 settles six months out is worse bridge cash than a $15k study that pays at the end of the month.
-The full algorithm is in [SCORING.md](../SCORING.md).
+The full algorithm is in [How scoring works](../SCORING.md).
 
 ## No accounts, no auth, no backend
 
@@ -48,7 +48,7 @@ pulled with a headless browser and a cache-busting parameter. Studies without a 
 ship as leads with a phone number, never with a pay figure.
 
 **Why:** an early research pass "verified" several high-paying studies that did not exist. The
-incident and the rules it produced are in [DATA-INTEGRITY.md](../DATA-INTEGRITY.md).
+incident and the rules it produced are in [Data integrity](../DATA-INTEGRITY.md).
 
 ## Community corrections without a login
 

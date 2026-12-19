@@ -4,7 +4,7 @@ Medical Study Tracker ranks paid Phase 1 and healthy-volunteer clinical trials b
 keep and how soon you would get it**, not by the "up to $" headline. It is free, open source and
 needs no account: your profile and pipeline stay in your own browser.
 
-[Open the tracker :material-open-in-new:](https://tools.mdostal.com/study-tracker){ .md-button .md-button--primary }
+[Open the tracker](https://tools.mdostal.com/study-tracker){ .md-button .md-button--primary }
 [Project home](https://mdostal.github.io/medical-study-tracker/){ .md-button }
 
 !!! warning "Not medical or financial advice"
