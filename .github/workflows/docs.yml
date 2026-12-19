@@ -1,0 +1,84 @@
+name: Docs site
+
+# Builds and deploys the GitHub Pages site on every push to main that touches
+# it: the static landing page (docs/index.html and its assets) at the site
+# root, and the mkdocs-material docs (docs/*.md, docs/process/, mkdocs.yml)
+# under /guide/. Pull requests get a strict build only, so a broken link or
+# nav entry fails review instead of the deploy.
+#
+# Requires Settings -> Pages -> Source: "GitHub Actions" (build_type
+# "workflow"). Under the old "Deploy from a branch" (main, /docs) source the
+# landing page still publishes but /guide/ does not.
+#
+# The data bots (daily-study-refresh, aggregate-corrections) push with
+# GITHUB_TOKEN, which never triggers other workflows, and only touch data/
+# anyway, so they don't cause redeploys.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "requirements-docs.txt"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-docs.txt
+
+      - name: Install mkdocs-material
+        run: pip install -r requirements-docs.txt
+
+      - name: Build docs into _site/guide
+        run: mkdocs build --strict
+
+      - name: Add the landing page at the site root
+        # Everything in docs/ except the mkdocs sources.
+        run: rsync -a --exclude '*.md' --exclude 'process/' --exclude 'stylesheets/' docs/ _site/
+
+      - name: Upload Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
