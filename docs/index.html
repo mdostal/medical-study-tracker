@@ -3,30 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#006453">
   <title>Medical Study Tracker · Compare paid clinical trials</title>
   <meta name="description" content="Estimate pay after travel and care, compare payment timing and track screening calls. Free, open source and account-free.">
   <link rel="canonical" href="https://mdostal.github.io/medical-study-tracker/">
-  <meta property="og:title" content="Medical Study Tracker">
+  <meta property="og:site_name" content="Medical Study Tracker">
+  <meta property="og:title" content="Medical Study Tracker: compare paid clinical trials">
   <meta property="og:description" content="Compare what you could keep, when it pays and how much time it takes.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mdostal.github.io/medical-study-tracker/">
-  <meta property="og:image" content="https://mdostal.github.io/medical-study-tracker/screenshot.png">
+  <meta property="og:image" content="https://mdostal.github.io/medical-study-tracker/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Study rankings with fictional examples">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://mdostal.github.io/medical-study-tracker/screenshot.png">
+  <meta name="twitter:image" content="https://mdostal.github.io/medical-study-tracker/og.jpg">
   <link rel="icon" type="image/svg+xml" href="mark.svg">
   <link rel="icon" href="icon-32.png" sizes="32x32">
   <link rel="icon" href="icon-192.png" sizes="192x192">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>try{var t=localStorage.getItem('mst-pages-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
   <link rel="preload" href="geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="brand.css">
   <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="motion-kit.css">
+  <link rel="stylesheet" href="motion.css">
   <script defer src="preview.js"></script>
+  <script type="module" src="motion.js"></script>
 </head>
 <body>
   <header>
     <div class="brand"><img src="mark.svg" alt="" width="36" height="36">Medical Study Tracker</div>
     <nav aria-label="Main">
+      <a class="jump" href="#features">Features</a>
+      <a class="jump" href="#how">How it works</a>
+      <a class="jump" href="#start">Quickstart</a>
+      <button class="theme-btn" type="button" data-theme-btn aria-label="Colour theme: auto. Change theme">
+        <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+        <span class="lbl">Theme: auto</span>
+      </button>
       <a href="https://github.com/mdostal/medical-study-tracker">GitHub <span aria-hidden="true">↗</span></a>
       <a class="button" href="https://tools.mdostal.com/study-tracker">Open tracker <span aria-hidden="true">↗</span></a>
     </nav>
@@ -54,20 +69,22 @@
         </div>
       </section>
     </div>
-    <section class="see">
+    <section class="see" data-reveal>
       <p class="label">The tracker</p>
       <h2>One list, ranked by what you keep</h2>
       <a class="shot" href="https://tools.mdostal.com/study-tracker" aria-label="Open the tracker. The preview shows its ranked list.">
-        <picture>
-          <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="shot-rankings-mobile-dark.png">
-          <source media="(max-width: 700px)" srcset="shot-rankings-mobile-light.png">
-          <source media="(prefers-color-scheme: dark)" srcset="shot-rankings-dark.png">
-          <img src="shot-rankings-light.png" width="1140" height="715" alt="The tracker's rankings page: a top result card showing Juniper Research with $8,450 estimated net kept, then ranked studies with net kept, velocity, downtime and stay length. All studies shown are fictional." loading="lazy">
+        <picture class="shot-light">
+          <source media="(max-width: 700px)" srcset="shot-rankings-mobile-light.webp" width="390" height="780">
+          <img src="shot-rankings-light.webp" width="1140" height="715" loading="lazy" decoding="async" alt="The tracker's rankings page: a top result card showing Juniper Research with $8,450 estimated net kept, then ranked studies with net kept, velocity, downtime and stay length. All studies shown are fictional.">
+        </picture>
+        <picture class="shot-dark">
+          <source media="(max-width: 700px)" srcset="shot-rankings-mobile-dark.webp" width="390" height="780">
+          <img src="shot-rankings-dark.webp" width="1140" height="715" loading="lazy" decoding="async" alt="The tracker's rankings page: a top result card showing Juniper Research with $8,450 estimated net kept, then ranked studies with net kept, velocity, downtime and stay length. All studies shown are fictional.">
         </picture>
       </a>
       <p class="caption">A static picture of the tracker with fictional studies and an example profile. Use the picture or the Open tracker button to try your own numbers.</p>
     </section>
-    <section class="features" id="features">
+    <section class="features" id="features" data-reveal>
       <p class="label">Inside the tracker</p>
       <h2>From shortlist to screening call</h2>
       <div class="grid">
@@ -79,7 +96,7 @@
         <article><h3>Check the source</h3><p>Find network portals, phone numbers, unverified leads, community resources and a screening script. Open a study listing or report an incorrect field.</p></article>
       </div>
     </section>
-    <section class="process" id="how">
+    <section class="process" id="how" data-reveal>
       <p class="label">How it works</p>
       <h2>Where the numbers come from</h2>
       <figure class="flow">
@@ -108,7 +125,7 @@
         <div><dt>Downtime rate</dt><dd>Net ÷ days committed, including follow-up</dd></div>
       </dl>
     </section>
-    <section class="start" id="start">
+    <section class="start" id="start" data-reveal>
       <div>
         <p class="label">Quickstart</p>
         <h2>Try the example profile</h2>
@@ -131,7 +148,7 @@ npm run dev</code></pre>
     </aside>
   </main>
   <footer><b>Medical Study Tracker</b>
-    <nav aria-label="More"><a href="https://github.com/mdostal/medical-study-tracker">GitHub · MIT</a><a href="https://github.com/mdostal/medical-study-tracker/issues">Issues</a><a href="https://tools.mdostal.com">More tools</a><a href="https://www.buymeacoffee.com/mdostal">Support the project</a></nav>
+    <nav aria-label="More"><a href="https://github.com/mdostal/medical-study-tracker">GitHub</a><a href="https://github.com/mdostal/medical-study-tracker/blob/main/LICENSE">MIT licence</a><a href="https://github.com/mdostal/medical-study-tracker/issues">Issues</a><a href="https://tools.mdostal.com">More tools</a><a href="https://www.buymeacoffee.com/mdostal">Support the project</a></nav>
   </footer>
 </body>
 </html>

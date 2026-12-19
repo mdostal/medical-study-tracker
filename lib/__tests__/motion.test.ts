@@ -20,10 +20,40 @@ describe("motion helpers", () => {
     expect(reducedMotion()).toBe(true);
   });
 
+  // The kit reads the page through bare globals, so each test builds the few it touches.
+  const page = (opts: { reduce?: boolean; motion?: string; viewTransition?: ReturnType<typeof vi.fn> } = {}) => {
+    const classes = new Set<string>();
+    const animate = vi.fn();
+    vi.stubGlobal("matchMedia", () => ({ matches: Boolean(opts.reduce) }));
+    vi.stubGlobal("innerWidth", 1000);
+    vi.stubGlobal("innerHeight", 800);
+    vi.stubGlobal("document", {
+      startViewTransition: opts.viewTransition,
+      documentElement: {
+        dataset: opts.motion ? { motion: opts.motion } : {},
+        classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c) },
+        animate,
+      },
+    });
+    return { classes, animate };
+  };
+  const finishedTransition = (update: () => void) => {
+    update();
+    return { ready: Promise.resolve(), finished: Promise.resolve() };
+  };
+
   it("applies the theme at once when the visitor prefers reduced motion", () => {
-    const startViewTransition = vi.fn();
-    vi.stubGlobal("window", { matchMedia: () => ({ matches: true }) });
-    vi.stubGlobal("document", { startViewTransition, documentElement: { style: { setProperty: vi.fn() } } });
+    const startViewTransition = vi.fn(finishedTransition);
+    page({ reduce: true, viewTransition: startViewTransition });
+    const apply = vi.fn();
+    themeWipe(apply);
+    expect(apply).toHaveBeenCalledOnce();
+    expect(startViewTransition).not.toHaveBeenCalled();
+  });
+
+  it('applies the theme at once under <html data-motion="reduce"> even when the OS allows motion', () => {
+    const startViewTransition = vi.fn(finishedTransition);
+    page({ motion: "reduce", viewTransition: startViewTransition });
     const apply = vi.fn();
     themeWipe(apply);
     expect(apply).toHaveBeenCalledOnce();
@@ -31,24 +61,25 @@ describe("motion helpers", () => {
   });
 
   it("applies the theme at once when View Transitions are unavailable", () => {
-    vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
-    vi.stubGlobal("document", { documentElement: { style: { setProperty: vi.fn() } } });
+    page();
     const apply = vi.fn();
     themeWipe(apply);
     expect(apply).toHaveBeenCalledOnce();
   });
 
-  it("runs the update inside a view transition from the control's position", () => {
-    const setProperty = vi.fn();
-    const startViewTransition = vi.fn((update: () => void) => update());
-    vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
-    vi.stubGlobal("innerWidth", 1000);
-    vi.stubGlobal("document", { startViewTransition, documentElement: { style: { setProperty } } });
-    const apply = vi.fn();
+  it("runs the update inside a view transition and spreads a circle from the control's position", async () => {
+    const startViewTransition = vi.fn(finishedTransition);
+    const { classes, animate } = page({ viewTransition: startViewTransition });
+    const apply = vi.fn(() => expect(classes.has("mk-wiping")).toBe(true));
     themeWipe(apply, { x: 12, y: 34 });
     expect(startViewTransition).toHaveBeenCalledOnce();
     expect(apply).toHaveBeenCalledOnce();
-    expect(setProperty).toHaveBeenCalledWith("--wipe-x", "12px");
-    expect(setProperty).toHaveBeenCalledWith("--wipe-y", "34px");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(animate).toHaveBeenCalledOnce();
+    expect((animate.mock.calls[0][0] as { clipPath: string[] }).clipPath[0]).toBe("circle(0px at 12px 34px)");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(classes.has("mk-wiping")).toBe(false);
   });
 });

@@ -1,0 +1,14 @@
+/* Medical Study Tracker Pages: motion tokens and the scroll reveal. Loaded after motion-kit.css. */
+:root {
+  --mk-fast: 150ms;
+  --mk-base: 240ms;
+  --mk-slow: 500ms;
+  --mk-ease-out: cubic-bezier(.2, .7, .2, 1);
+  --mk-rest-shadow: none;
+}
+/* scroll reveal (motion.js adds rv-wait only below the fold, and never under reduced motion) */
+.rv-wait { opacity: 0; transform: translateY(14px); }
+.rv-in { opacity: 1; transform: none; transition: opacity var(--mk-slow) var(--mk-ease-out), transform var(--mk-slow) var(--mk-ease-out); }
+@media (prefers-reduced-motion: reduce) { .rv-wait { opacity: 1; transform: none; } }
+html[data-motion="reduce"] .rv-wait { opacity: 1; transform: none; }
+html[data-motion="reduce"] #rows li::after { transition: none; }
