@@ -1,3 +1,4 @@
+import type { CommunityCorrectionsFile } from "../community-overlay";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import {
@@ -8,6 +9,9 @@ import {
   computeConsensus,
   parseCorrectionIssue,
 } from "../../scripts/aggregate-corrections.mjs";
+
+// The JS module initializes fields with {}, so TypeScript cannot infer the dynamic keys.
+type Consensus = ReturnType<typeof computeConsensus> & Pick<CommunityCorrectionsFile, "fields">;
 
 // Builds a minimal GitHub issue object shaped like the REST API's response,
 // with an embedded <!--mst-correction {...} --> block matching exactly what
@@ -95,7 +99,7 @@ describe("computeConsensus", () => {
       { studyId: "s1", field: "payout.settle_days", value: "45", submittedAt: "2026-08-01T00:00:00.000Z", issue: 1, url: "u1" },
       { studyId: "s1", field: "payout.settle_days", value: "45", submittedAt: "2026-08-02T00:00:00.000Z", issue: 2, url: "u2" },
     ];
-    const { fields, labelPlan } = computeConsensus(reports);
+    const { fields, labelPlan } = computeConsensus(reports) as Consensus;
     const result = fields["s1::payout.settle_days"];
     expect(result.status).toBe("community-confirmed");
     expect(result.confidence).toBe(2);
@@ -115,7 +119,7 @@ describe("computeConsensus", () => {
       { studyId: "s1", field: "stays", value: "10", submittedAt: "2026-08-02T00:00:00.000Z", issue: 2, url: "u2" },
       { studyId: "s1", field: "stays", value: "10", submittedAt: "2026-08-03T00:00:00.000Z", issue: 3, url: "u3" },
     ];
-    expect(computeConsensus(reports).fields["s1::stays"].confidence).toBe(3);
+    expect((computeConsensus(reports) as Consensus).fields["s1::stays"].confidence).toBe(3);
   });
 
   it("marks a field disputed on ANY disagreement, even a 2-vs-1 split, and preserves every value", () => {
@@ -124,7 +128,7 @@ describe("computeConsensus", () => {
       { studyId: "s1", field: "stays", value: "10", submittedAt: "2026-08-02T00:00:00.000Z", issue: 2, url: "u2" },
       { studyId: "s1", field: "stays", value: "12", submittedAt: "2026-08-03T00:00:00.000Z", issue: 3, url: "u3" },
     ];
-    const { fields, labelPlan } = computeConsensus(reports);
+    const { fields, labelPlan } = computeConsensus(reports) as Consensus;
     const result = fields["s1::stays"];
     expect(result.status).toBe("disputed");
     expect(result.confidence).toBe(3); // total reports, not just the majority value's count
@@ -140,7 +144,7 @@ describe("computeConsensus", () => {
 
   it("a single submission is unverified with confidence 1, and not labeled/closed", () => {
     const reports = [{ studyId: "s1", field: "bmi_range", value: "18-30", submittedAt: "2026-08-01T00:00:00.000Z", issue: 1, url: "u1" }];
-    const { fields, labelPlan } = computeConsensus(reports);
+    const { fields, labelPlan } = computeConsensus(reports) as Consensus;
     const result = fields["s1::bmi_range"];
     expect(result.status).toBe("unverified");
     expect(result.confidence).toBe(1);
@@ -154,7 +158,7 @@ describe("computeConsensus", () => {
       { studyId: "s2", field: "stays", value: "20", submittedAt: "t", issue: 2, url: "u2" },
       { studyId: "s1", field: "payout.settle_days", value: "45", submittedAt: "t", issue: 3, url: "u3" },
     ];
-    const { fields } = computeConsensus(reports);
+    const { fields } = computeConsensus(reports) as Consensus;
     expect(Object.keys(fields).sort()).toEqual(["s1::payout.settle_days", "s1::stays", "s2::stays"]);
     expect(fields["s1::stays"].status).toBe("unverified");
     expect(fields["s2::stays"].status).toBe("unverified");
@@ -180,7 +184,7 @@ describe("aggregateIssues (end-to-end over raw GitHub-issue-shaped objects)", ()
       { number: 8, pull_request: {}, html_url: "x", created_at: "x", labels: [{ name: CORRECTION_LABEL }], body: "n/a" },
     ];
 
-    const { fields } = aggregateIssues(issues);
+    const { fields } = aggregateIssues(issues) as Consensus;
 
     expect(fields["study-A::payout.settle_days"]).toMatchObject({ status: "community-confirmed", confidence: 2 });
     expect(fields["study-B::stays"]).toMatchObject({ status: "disputed", confidence: 2 });
@@ -223,6 +227,6 @@ describe("data/studies.seed.json isolation", () => {
     // No writeFile call anywhere in the script targets studies.seed.json -- the mention of that
     // filename elsewhere in this file is documentation prose only (explaining that this script
     // never touches it), never an actual fs call.
-    expect(/writeFile\([^;]*studies\.seed/s.test(source)).toBe(false);
+    expect(/writeFile\([^;]*studies\.seed/.test(source)).toBe(false);
   });
 });

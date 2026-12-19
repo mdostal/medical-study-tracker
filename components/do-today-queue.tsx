@@ -61,7 +61,7 @@ function joinRows(studies: Study[], applications: Application[]): Row[] {
 function UrgencyBadge({ urgency }: { urgency?: Urgency }) {
   if (!urgency || urgency === "normal") {
     return (
-      <span className="inline-block rounded border border-border px-1.5 py-0.5 font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
+      <span className="inline-block rounded border border-border px-1.5 py-0.5 text-sm font-medium text-muted-foreground">
         normal
       </span>
     );
@@ -69,10 +69,10 @@ function UrgencyBadge({ urgency }: { urgency?: Urgency }) {
   return (
     <span
       className={cn(
-        "inline-block rounded border px-1.5 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-wide",
+        "inline-block rounded border px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide",
         urgency === "now"
-          ? "border-red-600/40 bg-red-500/10 text-red-700 dark:text-red-400"
-          : "border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+          ? "border-red-600/40 bg-red-500/10 text-destructive"
+          : "border-amber-600/40 bg-amber-500/10 text-[var(--warning)]",
       )}
     >
       {urgency === "now" ? "now" : "this week"}
@@ -93,7 +93,7 @@ function DoTodayAction({ application }: { application: Application }) {
         href={contact.scheduler_url}
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded border border-emerald-600/40 px-1.5 py-0.5 font-mono text-[0.62rem] text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400"
+        className="rounded border border-emerald-600/40 px-1.5 py-0.5 font-mono text-[0.8125rem] text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400"
       >
         Book directly &rarr;
       </a>
@@ -104,7 +104,7 @@ function DoTodayAction({ application }: { application: Application }) {
     return (
       <a
         href={telHref(contact.phone)}
-        className="inline-block font-mono text-[0.68rem] font-semibold text-sky-700 underline decoration-sky-600/40 underline-offset-2 hover:decoration-foreground dark:text-sky-400"
+        className="inline-block font-mono text-[0.8125rem] font-semibold text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-foreground"
       >
         Call {contact.phone}
       </a>
@@ -112,7 +112,7 @@ function DoTodayAction({ application }: { application: Application }) {
   }
 
   return (
-    <span className="font-mono text-[0.62rem] text-muted-foreground">
+    <span className="text-sm text-muted-foreground">
       {application.next_action ?? "no phone/scheduler on file"}
     </span>
   );
@@ -125,7 +125,7 @@ function CohortDeadlineAlerts({ rows }: { rows: Row[] }) {
   if (rows.length === 0) return null;
   return (
     <section className="space-y-2">
-      <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-red-700 dark:text-red-400">
+      <h2 className="text-base font-semibold text-destructive">
         Cohort deadline{rows.length > 1 ? "s" : ""} -- don&apos;t lose the slot
       </h2>
       <ul className="space-y-2">
@@ -136,7 +136,7 @@ function CohortDeadlineAlerts({ rows }: { rows: Row[] }) {
           >
             <div className="min-w-0">
               <div className="font-semibold text-red-800 dark:text-red-300">{study.id}</div>
-              <div className="font-mono text-[0.7rem] text-red-700 dark:text-red-400">
+              <div className="font-mono text-[0.8125rem] text-destructive">
                 {study.network} &middot; {study.city}, {study.state} &middot; due{" "}
                 {application.next_action_due}
               </div>
@@ -153,7 +153,7 @@ function ReCallPrompts({ rows }: { rows: Row[] }) {
   if (rows.length === 0) return null;
   return (
     <section className="space-y-2">
-      <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <h2 className="text-base font-semibold text-muted-foreground">
         Gone quiet -- re-call ({rows.length})
       </h2>
       <ul className="space-y-2">
@@ -164,7 +164,7 @@ function ReCallPrompts({ rows }: { rows: Row[] }) {
           >
             <div className="min-w-0">
               <div className="font-medium">{study.id}</div>
-              <div className="font-mono text-[0.7rem] text-muted-foreground">
+              <div className="text-sm text-muted-foreground">
                 {study.network} &middot; no movement in {STALE_AFTER_BUSINESS_DAYS}+ business days
                 -- worth a re-call
               </div>
@@ -200,7 +200,7 @@ function DoTodayList({ rows }: { rows: Row[] }) {
           >
             <div className="min-w-0">
               <div className="font-medium">{study.id}</div>
-              <div className="font-mono text-[0.7rem] text-muted-foreground">
+              <div className="text-sm text-muted-foreground">
                 {study.network} &middot; {study.city}, {study.state} &middot;{" "}
                 {fmtGross(study.pay_gross, study.currency)}
               </div>
@@ -210,9 +210,9 @@ function DoTodayList({ rows }: { rows: Row[] }) {
               {application.channel !== "self_book" && (
                 <span
                   className={cn(
-                    "inline-block rounded border px-1.5 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-wide",
+                    "inline-block rounded border px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide",
                     hours.callable
-                      ? "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+                      ? "border-emerald-600/40 bg-emerald-500/10 text-primary"
                       : "border-border bg-muted text-muted-foreground",
                   )}
                 >
@@ -291,7 +291,7 @@ export function DoTodayQueue({ studies }: { studies: Study[] }) {
       <CohortDeadlineAlerts rows={cohortAlertRows} />
 
       <section className="space-y-2">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <h2 className="text-base font-semibold text-muted-foreground">
           Do today ({doTodayRows.length})
         </h2>
         <DoTodayList rows={doTodayRows} />

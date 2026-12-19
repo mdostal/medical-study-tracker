@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { Bookmark } from "lucide-react";
+
 import { Fragment, useEffect, useState } from "react";
 import type {
   Application,
@@ -130,7 +133,7 @@ function telHref(phone: string): string {
 function UrgencyBadge({ urgency }: { urgency?: Urgency }) {
   if (!urgency || urgency === "normal") {
     return (
-      <span className="inline-block rounded border border-border px-1.5 py-0.5 font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
+      <span className="inline-block rounded border border-border px-1.5 py-0.5 text-sm font-medium text-muted-foreground">
         normal
       </span>
     );
@@ -138,10 +141,10 @@ function UrgencyBadge({ urgency }: { urgency?: Urgency }) {
   return (
     <span
       className={cn(
-        "inline-block rounded border px-1.5 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-wide",
+        "inline-block rounded border px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide",
         urgency === "now"
-          ? "border-red-600/40 bg-red-500/10 text-red-700 dark:text-red-400"
-          : "border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+          ? "border-red-600/40 bg-red-500/10 text-destructive"
+          : "border-amber-600/40 bg-amber-500/10 text-[var(--warning)]",
       )}
     >
       {urgency === "now" ? "now" : "this week"}
@@ -157,7 +160,7 @@ function BusinessHoursBadge({ tz }: { tz?: string }) {
   const result = isCallableNow(tz);
   if (!result.known) {
     return (
-      <span className="inline-block rounded border border-dashed border-border px-1.5 py-0.5 font-mono text-[0.6rem] text-muted-foreground">
+      <span className="inline-block rounded border border-dashed border-border px-1.5 py-0.5 text-sm text-muted-foreground">
         hours unknown
       </span>
     );
@@ -165,9 +168,9 @@ function BusinessHoursBadge({ tz }: { tz?: string }) {
   return (
     <span
       className={cn(
-        "inline-block rounded border px-1.5 py-0.5 font-mono text-[0.6rem] font-semibold uppercase tracking-wide",
+        "inline-block rounded border px-1.5 py-0.5 font-mono text-[0.8125rem] font-semibold uppercase tracking-wide",
         result.callable
-          ? "border-emerald-600/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+          ? "border-emerald-600/40 bg-emerald-500/10 text-primary"
           : "border-border bg-muted text-muted-foreground",
       )}
     >
@@ -183,7 +186,7 @@ function PhoneLink({ phone, label }: { phone: string; label: string }) {
   return (
     <a
       href={telHref(phone)}
-      className="inline-block font-mono text-[0.68rem] font-semibold text-sky-700 underline decoration-sky-600/40 underline-offset-2 hover:decoration-foreground dark:text-sky-400"
+      className="inline-block font-mono text-[0.8125rem] font-semibold text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-foreground"
     >
       {label} {phone}
     </a>
@@ -205,12 +208,12 @@ function DoAction({ application }: { application: Application }) {
             href={contact.scheduler_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded border border-emerald-600/40 px-1.5 py-0.5 font-mono text-[0.62rem] text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400"
+            className="rounded border border-emerald-600/40 px-1.5 py-0.5 font-mono text-[0.8125rem] text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400"
           >
             Book directly &rarr;
           </a>
         ) : (
-          <span className="font-mono text-[0.62rem] text-muted-foreground">
+          <span className="text-sm text-muted-foreground">
             no scheduler link on file
           </span>
         )}
@@ -225,7 +228,7 @@ function DoAction({ application }: { application: Application }) {
         {contact.phone ? (
           <PhoneLink phone={contact.phone} label="Call to push" />
         ) : (
-          <span className="font-mono text-[0.62rem] text-muted-foreground">no phone on file</span>
+          <span className="text-sm text-muted-foreground">no phone on file</span>
         )}
       </div>
     );
@@ -235,10 +238,10 @@ function DoAction({ application }: { application: Application }) {
   // gap": no automatic record exists, so the reminder is manual, not a link.
   return (
     <div className="flex flex-col items-start gap-1">
-      <span className="inline-block rounded border border-amber-600/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[0.6rem] text-amber-700 dark:text-amber-400">
+      <span className="inline-block rounded border border-amber-600/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] text-[var(--warning)]">
         no email confirmation
       </span>
-      <span className="font-mono text-[0.62rem] text-muted-foreground">
+      <span className="text-sm text-muted-foreground">
         {next_action ?? "confirm submission manually"}
       </span>
       {contact.phone && <PhoneLink phone={contact.phone} label="or call" />}
@@ -269,8 +272,8 @@ function ChaseStatusPill({
         type="button"
         onClick={() => onStep(-1)}
         disabled={!canBack}
-        title="Back one stage"
-        className="rounded border border-border px-1 font-mono text-[0.62rem] leading-none text-muted-foreground hover:border-foreground/30 hover:text-foreground disabled:opacity-25"
+        aria-label="Back one stage"
+        className="rounded border border-border px-1 font-mono text-[0.8125rem] leading-none text-muted-foreground hover:border-foreground/30 hover:text-foreground disabled:opacity-25"
       >
         &lsaquo;
       </button>
@@ -279,12 +282,12 @@ function ChaseStatusPill({
         onChange={(e) => onSelect(e.target.value as LifecycleStatus)}
         title="Choose status directly"
         className={cn(
-          "select-none rounded border bg-muted px-1 py-0.5 font-mono text-[0.62rem] uppercase tracking-wide",
+          "select-none rounded border bg-muted px-1 py-0.5 font-mono text-[0.8125rem] uppercase tracking-wide",
           "border-border text-muted-foreground",
           (status === "paid" || status === "enrolled") &&
-            "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
-          status === "dosing" && "border-sky-600/30 bg-sky-500/10 text-sky-700 dark:text-sky-400",
-          terminal && "border-red-600/30 bg-red-500/10 text-red-700 dark:text-red-400",
+            "border-emerald-600/30 bg-emerald-500/10 text-primary",
+          status === "dosing" && "border-primary/30 bg-primary/10 text-primary",
+          terminal && "border-red-600/30 bg-red-500/10 text-destructive",
         )}
       >
         <optgroup label="Pipeline">
@@ -306,8 +309,8 @@ function ChaseStatusPill({
         type="button"
         onClick={() => onStep(1)}
         disabled={!canForward}
-        title="Forward one stage"
-        className="rounded border border-border px-1 font-mono text-[0.62rem] leading-none text-muted-foreground hover:border-foreground/30 hover:text-foreground disabled:opacity-25"
+        aria-label="Forward one stage"
+        className="rounded border border-border px-1 font-mono text-[0.8125rem] leading-none text-muted-foreground hover:border-foreground/30 hover:text-foreground disabled:opacity-25"
       >
         &rsaquo;
       </button>
@@ -333,13 +336,13 @@ function ChaseStatePill({
       onChange={(e) => onSelect(e.target.value as ChaseState)}
       title="Whose move is it"
       className={cn(
-        "select-none rounded border bg-transparent px-1 py-0.5 font-mono text-[0.58rem] uppercase tracking-wide",
-        state === "on_me" && "border-sky-600/30 bg-sky-500/10 text-sky-700 dark:text-sky-400",
+        "select-none rounded border bg-transparent px-1 py-0.5 font-mono text-[0.8125rem] uppercase tracking-wide",
+        state === "on_me" && "border-primary/30 bg-primary/10 text-primary",
         state === "waiting" && "border-border text-muted-foreground",
         state === "stale" &&
-          "border-amber-600/40 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+          "border-amber-600/40 bg-amber-500/10 text-[var(--warning)]",
         state === "done" &&
-          "border-emerald-600/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+          "border-emerald-600/30 bg-emerald-500/10 text-primary",
       )}
     >
       {(Object.entries(CHASE_STATE_LABEL) as [ChaseState, string][]).map(([value, label]) => (
@@ -374,7 +377,7 @@ function DetailPanel({
   const logKind: "call" | "update" =
     channel === "apply_form_fillout" || channel === "syndicated_external" ? "update" : "call";
   return (
-    <div className="space-y-3 rounded-lg border bg-muted/20 p-3 text-[0.74rem]">
+    <div className="space-y-3 rounded-lg border bg-muted/20 p-3 text-[0.8125rem]">
       {logging ? (
         <CallLogForm
           studyId={studyId}
@@ -419,7 +422,7 @@ function DetailPanel({
       {notes && <p className="text-muted-foreground">{notes}</p>}
 
       <div>
-        <div className="mb-1 font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
+        <div className="mb-1 text-sm font-medium text-muted-foreground">
           Call log
         </div>
         {call_log.length === 0 ? (
@@ -428,7 +431,7 @@ function DetailPanel({
           <ul className="space-y-1.5">
             {call_log.map((entry, i) => (
               <li key={i} className="min-w-0 border-l-2 border-border pl-2">
-                <div className="font-mono text-[0.62rem] text-muted-foreground">
+                <div className="text-sm text-muted-foreground">
                   {entry.date} · {entry.who}
                 </div>
                 <div>{entry.summary}</div>
@@ -443,16 +446,20 @@ function DetailPanel({
 
 function EmptyState() {
   return (
-    <div className="rounded-xl border border-dashed bg-card p-8 text-center">
-      <p className="font-medium">Nothing in your chase pipeline yet</p>
-      <p className="mx-auto mt-2 max-w-[55ch] text-sm text-muted-foreground">
-        This view tracks studies you&apos;ve actually applied to or booked --
-        status, next action, call log, and the details a screening call
-        confirms (nights, payout timing, washout). It stays empty until you
-        have an application in progress; once you do, it lives here, in your
-        own browser only, same as everything else in this tool.
+    <section className="empty text-center space-y-4">
+      <Bookmark aria-hidden className="mx-auto text-primary" />
+      <h2 className="text-xl font-semibold">Track your first study</h2>
+      <p className="mx-auto max-w-[50ch] text-muted-foreground">
+        Open Details on a ranking and choose Track application.
+        Come back here to record calls, check deadlines and update your status.
       </p>
-    </div>
+      <ol className="stages" aria-label="The stages you can track">
+        {["Identified", "Applied or booked", "Phone screen", "Screening visit", "Enrolled", "Paid"].map((stage) => (
+          <li key={stage}>{stage}</li>
+        ))}
+      </ol>
+      <Link className="action primary" href="/">Browse rankings →</Link>
+    </section>
   );
 }
 
@@ -515,33 +522,33 @@ export function ChasePipelineTable({ studies }: { studies: Study[] }) {
   stageGroups.forEach((g) => g.sort(byUrgencyThenId));
   closedGroup.sort(byUrgencyThenId);
 
-  function StageSection({ label, rows }: { label: string; rows: Row[] }) {
+  function renderStage(label: string, rows: Row[]) {
     if (rows.length === 0) return null;
     return (
-      <section className="space-y-2">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          {label} <span className="text-muted-foreground/70">({rows.length})</span>
+      <section key={label} className="space-y-2">
+        <h2 className="text-base font-semibold text-muted-foreground">
+          {label} <span className="text-muted-foreground">({rows.length})</span>
         </h2>
         <div className="overflow-x-auto rounded-xl border bg-card">
-          <Table className="min-w-[820px] text-[0.78rem]">
+          <Table className="min-w-[820px] text-[0.8125rem]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-sm font-medium text-muted-foreground">
                   Study
                 </TableHead>
-                <TableHead className="text-right font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-right text-sm font-medium text-muted-foreground">
                   Pay
                 </TableHead>
-                <TableHead className="font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-sm font-medium text-muted-foreground">
                   Do
                 </TableHead>
-                <TableHead className="font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-sm font-medium text-muted-foreground">
                   Urgency
                 </TableHead>
-                <TableHead className="font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-sm font-medium text-muted-foreground">
                   Hours
                 </TableHead>
-                <TableHead className="font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
+                <TableHead className="text-sm font-medium text-muted-foreground">
                   Status
                 </TableHead>
               </TableRow>
@@ -560,12 +567,13 @@ export function ChasePipelineTable({ studies }: { studies: Study[] }) {
                       <TableCell>
                         <button
                           type="button"
+                          aria-expanded={isOpen}
                           onClick={() => setExpandedId(isOpen ? null : row.study.id)}
                           className="text-left font-medium underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-foreground"
                         >
-                          {row.study.id}
+                          {row.study.id} · {isOpen ? "Hide details" : "Details & log"}
                         </button>
-                        <div className="font-mono text-[0.62rem] text-muted-foreground">
+                        <div className="text-sm text-muted-foreground">
                           {row.study.network} · {row.study.city}, {row.study.state} ·{" "}
                           {CHANNEL_LABEL[row.application.channel]}
                         </div>
@@ -606,7 +614,7 @@ export function ChasePipelineTable({ studies }: { studies: Study[] }) {
                           <DetailPanel
                             application={row.application}
                             studyId={row.study.id}
-                            studyLabel={row.study.id}
+                            studyLabel={row.study.network}
                           />
                         </TableCell>
                       </TableRow>
@@ -623,10 +631,8 @@ export function ChasePipelineTable({ studies }: { studies: Study[] }) {
 
   return (
     <div className="space-y-6">
-      {stageGroups.map((rows, i) => (
-        <StageSection key={STAGE_LABELS[i]} label={STAGE_LABELS[i]} rows={rows} />
-      ))}
-      <StageSection label="Closed / off-ramp" rows={closedGroup} />
+      {stageGroups.map((rows, i) => renderStage(STAGE_LABELS[i], rows))}
+      {renderStage("Closed / off-ramp", closedGroup)}
     </div>
   );
 }

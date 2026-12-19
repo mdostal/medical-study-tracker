@@ -7,7 +7,8 @@ import { scoreAll } from "@/lib/scoring";
 import { addUserStudy, loadPersistedState, loadUserStudies, savePersistedState } from "@/lib/profile-store";
 import { loadApplications } from "@/lib/application-store";
 import { applyPersonalOverlay } from "@/lib/personal-overlay";
-import { decodeShareState, SHARE_PARAM } from "@/lib/share-link";
+import { sharedProfile } from "@/lib/share-link";
+import { readView } from "@/lib/url-state";
 import { AddStudyForm } from "@/components/add-study-form";
 import { APPLICATION_CHANGE_EVENT } from "@/components/call-log-form";
 import { isDefaultProfile, ProfilePanel } from "@/components/profile-panel";
@@ -18,7 +19,8 @@ import studiesSeed from "@/data/studies.seed.json";
 import friendChildcareMap from "@/data/friend-childcare-map.json";
 import communityCorrectionsFile from "@/data/community-corrections.json";
 import { sanitizeCommunityCorrectionsFile } from "@/lib/community-overlay";
-import { cn } from "@/lib/utils";
+import { ToolDialog } from "@/components/tool-dialog";
+import { CalendarDays, Plus, SlidersHorizontal } from "lucide-react";
 
 // Real, public seed data (data/studies.seed.json) — not fabricated, per
 // docs/DATA-INTEGRITY.md. The `_comment` key is metadata, not a study.
@@ -91,23 +93,16 @@ export default function Home() {
   // part of the shareable view, same posture as userStudies just above.
   const [applications, setApplications] = useState<Record<string, Application>>({});
 
-  // Restore-once-on-mount: a share link's `?s=` param wins over localStorage
-  // (an explicit link someone sent you should reproduce what they saw, not
-  // silently merge with whatever you already had saved), and localStorage
-  // wins over the built-in defaults. Runs client-side only (window/
-  // localStorage aren't available during SSR) — initial render uses the
-  // defaults above, then this effect restores the real state on first paint
-  // in the browser, same pattern as components/status-pill.tsx.
+  // A shared view is temporary until the recipient chooses to use it.
+  const [preview, setPreview] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   useEffect(() => {
-    const search = window.location.search;
-    const hasShareParam = new URLSearchParams(search).has(SHARE_PARAM);
-    const restored = hasShareParam
-      ? decodeShareState(search)
-      : (loadPersistedState() ?? sanitizePersistedState(undefined));
+    const shared = sharedProfile(new URL(window.location.href));
+    setPreview(Boolean(shared));
+    const restored = shared ?? loadPersistedState() ?? sanitizePersistedState(undefined);
     setProfile(restored.profile);
     setAssumptions(restored.assumptions);
-    setSortKey(restored.sortKey);
+    setSortKey(readView(window.location.search).sort ?? restored.sortKey);
     setBackupCareHubs(restored.backup_care_hubs);
     setUserStudies(loadUserStudies());
     setApplications(loadApplications());
@@ -133,9 +128,9 @@ export default function Home() {
   // freshly-restored value with the pre-restore default on the very first
   // render.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || preview) return;
     savePersistedState({ profile, assumptions, sortKey, backup_care_hubs: backupCareHubs });
-  }, [hydrated, profile, assumptions, sortKey, backupCareHubs]);
+  }, [hydrated, preview, profile, assumptions, sortKey, backupCareHubs]);
 
   // lib/scoring.ts's scoreAll() is the single source of scored/ranked
   // output — this component never re-derives net_cash, feasibility, etc.
@@ -189,48 +184,28 @@ export default function Home() {
   const ranked = useMemo(() => sortEligible(eligible, sortKey), [eligible, sortKey]);
 
   return (
-    <div className="min-h-screen space-y-6 p-6 pb-20 sm:p-10">
-      <header className="mx-auto max-w-[1100px] space-y-2">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Medical Study Tracker
-        </h1>
-        <p className="max-w-[70ch] text-sm text-muted-foreground">
-          Live paid clinical-trial studies, ranked by{" "}
-          <span className="font-medium text-foreground">
-            what you actually keep
-          </span>{" "}
-          — pay minus travel minus backup care (childcare, pet-sitting, elder
-          care, or whatever coverage you need), using your own assumptions
-          below. Change the knobs and the ranking re-sorts instantly. This
-          tool works fully anonymously: nothing you enter here is sent to a
-          server, there is no sign-in of any kind, and everything runs
-          client-side in your browser.
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1">
-          {/* story: editable-profile — this used to be static "Example
-              profile: BMI 22 / Male · non-smoker" text, unconditionally, even
-              after local-persistence-share-links landed: eligibility was
-              ALWAYS computed against that hardcoded example, never the
-              visitor's own numbers. Now reflects whichever is actually true. */}
-          <span
-            className={cn(
-              "rounded-md border px-2 py-1 font-mono text-[0.66rem]",
-              isDefaultProfile(profile)
-                ? "border-amber-600/40 bg-amber-500/10 font-semibold text-amber-700 dark:text-amber-400"
-                : "bg-muted text-muted-foreground",
-            )}
-          >
-            {isDefaultProfile(profile)
-              ? `Using the example profile (BMI ${profile.bmi}, ${profile.sex}, ${profile.smoker ? "smoker" : "non-smoker"}) — edit yours below`
-              : `Your profile: BMI ${profile.bmi} · ${profile.sex} · ${profile.smoker ? "smoker" : "non-smoker"}`}
-          </span>
-          <span className="rounded-md border bg-muted px-2 py-1 font-mono text-[0.66rem] text-muted-foreground">
-            No account, no sign-in — 100% anonymous
-          </span>
+    <main className="shell tracker">
+      {preview && <aside className="empty space-y-2">
+        <p>Previewing shared settings. Your saved profile is unchanged.</p>
+        <div className="toolbar">
+          <button className="action" onClick={() => {
+            window.history.replaceState(null, "", window.location.pathname);
+            window.location.reload();
+          }}>Restore my settings</button>
+          <button className="action primary" onClick={() => {
+            window.history.replaceState(null, "", window.location.pathname);
+            setPreview(false);
+          }}>Replace my settings</button>
         </div>
-      </header>
-
-      <div className="mx-auto max-w-[1100px] space-y-6">
+      </aside>}
+      <header className="workspace-heading">
+        <div>
+          <h1>Study rankings</h1>
+          <p>Estimate pay after travel and care.</p>
+        </div>
+        <div className="toolbar">
+          <ToolDialog primary title="Profile & costs" trigger={<><SlidersHorizontal/> Edit profile</>}>
+            <p className="mb-4 text-muted-foreground">{preview ? "Profile changes stay in this preview." : "Changes save in this browser as you edit."} The study site makes the final eligibility decision.</p>
         <ProfilePanel
           profile={profile}
           onProfileChange={setProfile}
@@ -249,22 +224,20 @@ export default function Home() {
           onBackupCareHubsChange={setBackupCareHubs}
         />
 
-        <div className="flex justify-end">
+          </ToolDialog>
+          <ToolDialog title="Add a study" trigger={<><Plus/> Add study</>}>
+            <AddStudyForm onAdd={(study) => setUserStudies(addUserStudy(study))} />
+          </ToolDialog>
+          <ToolDialog title="Plan a sequence" trigger={<><CalendarDays/> Planner</>}>
+            <StackSuggesterPanel eligible={eligible} />
+          </ToolDialog>
           <ShareButton state={{ profile, assumptions, sortKey, backup_care_hubs: backupCareHubs }} />
         </div>
-
-        <AddStudyForm onAdd={(study) => setUserStudies(addUserStudy(study))} />
-
-        <StackSuggesterPanel eligible={eligible} />
-
-        <RankedTable
-          eligible={ranked}
-          blocked={blocked}
-          profile={profile}
-          maxAwayNights={assumptions.max_away_nights}
-          communityOverlay={COMMUNITY_OVERLAY}
-        />
-      </div>
-    </div>
+      </header>
+      <RankedTable eligible={ranked} blocked={blocked} profile={profile}
+        example={isDefaultProfile(profile)} sortKey={sortKey} onSort={setSortKey}
+        applications={applications} maxAwayNights={assumptions.max_away_nights}
+        communityOverlay={COMMUNITY_OVERLAY} />
+    </main>
   );
 }

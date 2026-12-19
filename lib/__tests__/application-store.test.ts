@@ -7,6 +7,7 @@ import {
   removeApplication,
   saveApplications,
   startApplication,
+  trackStudy,
   upsertApplication,
 } from "../application-store";
 import {
@@ -92,6 +93,21 @@ describe("application-store (localStorage adapter)", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("tracking a listing preserves earlier calls and chooses the available contact channel", () => {
+    const study = { id: SAMPLE_APPLICATION.study_id, phone: "202-555-0102" };
+    expect(trackStudy(study)).toBe(true);
+    expect(getApplication(study.id)?.contact.phone).toBe(study.phone);
+    expect(getApplication(study.id)?.channel).toBe("call");
+    upsertApplication(study.id, SAMPLE_APPLICATION);
+    expect(trackStudy(study)).toBe(true);
+    expect(getApplication(study.id)).toEqual(SAMPLE_APPLICATION);
+  });
+
+  it("does not announce success when browser storage is unavailable", () => {
+    vi.stubGlobal("localStorage", undefined);
+    expect(trackStudy({ id: "demo-1" })).toBe(false);
   });
 
   it("loadApplications returns {} when nothing has been saved", () => {

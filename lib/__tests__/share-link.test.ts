@@ -3,6 +3,8 @@ import {
   APPLICATIONS_SHARE_PARAM,
   buildApplicationsShareUrl,
   buildShareUrl,
+  profileLink,
+  sharedProfile,
   decodeApplicationsShareState,
   decodeShareState,
   encodeApplicationsShareState,
@@ -199,5 +201,20 @@ describe("Applications share-link malformed input fallback", () => {
         decodeApplicationsShareState(new URLSearchParams({ [APPLICATIONS_SHARE_PARAM]: raw })),
       ).not.toThrow();
     }
+  });
+});
+
+describe("profile link privacy", () => {
+  it("shares settings in a fragment without sending them in a request", () => {
+    const url = new URL(profileLink("https://example.org/study-tracker?old=1", CUSTOM_STATE));
+    expect(url.search).toBe("");
+    expect(url.pathname).toBe("/study-tracker");
+    expect(sharedProfile(url)).toEqual(CUSTOM_STATE);
+  });
+
+  it("still loads legacy links and ignores unrelated anchors", () => {
+    const base = "https://example.org/study-tracker";
+    expect(sharedProfile(new URL(buildShareUrl(base, CUSTOM_STATE)))).toEqual(CUSTOM_STATE);
+    expect(sharedProfile(new URL(base + "#content"))).toBeNull();
   });
 });

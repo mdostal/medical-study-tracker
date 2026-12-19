@@ -135,3 +135,12 @@ export function startApplication(
 ): Record<string, Application> {
   return upsertApplication(studyId, createApplication(studyId, channel));
 }
+
+/** Bookmark from rankings without replacing an existing log, including one started in another tab. */
+export function trackStudy(study: { id: string; phone?: string }): boolean {
+  if (getApplication(study.id)) return true;
+  const entry = createApplication(study.id, study.phone ? "call" : "apply_form_fillout");
+  entry.contact.phone = study.phone;
+  upsertApplication(study.id, entry);
+  return Boolean(getApplication(study.id));
+}

@@ -140,3 +140,18 @@ export function decodeApplicationsShareState(
     return sanitizeApplicationsMap(undefined);
   }
 }
+
+/** Fragments stay out of HTTP requests. Anyone with the full URL can still decode it. */
+export function profileLink(base: string, state: PersistedState): string {
+  const url = new URL(base);
+  url.search = "";
+  url.hash = new URLSearchParams({ [SHARE_PARAM]: encodeShareState(state) }).toString();
+  return url.toString();
+}
+
+/** Older bookmarks used the query string. Leave ordinary anchors such as #content alone. */
+export function sharedProfile(url: URL): PersistedState | null {
+  const hash = new URLSearchParams(url.hash.slice(1));
+  const params = hash.has(SHARE_PARAM) ? hash : url.searchParams;
+  return params.has(SHARE_PARAM) ? decodeShareState(params) : null;
+}

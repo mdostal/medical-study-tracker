@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cn, isSafeHttpUrl } from "@/lib/utils";
+import { isSafeHttpUrl } from "@/lib/utils";
 import networksData from "@/data/networks.json";
 
 // REQUIREMENTS.md must-have #7: national network directory, rendered
@@ -118,34 +118,37 @@ function PhoneLink({ value }: { value: string | undefined }) {
 }
 
 function NetworkCard({ network }: { network: Network }) {
+  // One site that shares the network's portal and phone needs no disclosure.
+  const only = network.sites.length === 1 ? network.sites[0] : undefined;
+  const single = only && (!only.portal || only.portal === network.portal) && (!only.phone || only.phone === network.phone) ? only : undefined;
   return (
     <div className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h3 className="font-semibold">
+          <h2 className="text-lg font-semibold">
             {network.name}
             {network.brand && (
-              <span className="ml-2 font-mono text-[0.68rem] font-normal text-muted-foreground">
+              <span className="ml-2 font-mono text-[0.8125rem] font-normal text-muted-foreground">
                 {network.brand}
               </span>
             )}
-          </h3>
+          </h2>
         </div>
         <div className="flex items-center gap-2">
           {network.status === "verify" && (
-            <span className="rounded border border-amber-600/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[0.6rem] uppercase tracking-wide text-amber-700 dark:text-amber-400">
+            <span className="rounded border border-amber-600/30 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[0.8125rem] uppercase tracking-wide text-[var(--warning)]">
               verify
             </span>
           )}
           {network.verified && network.verified !== "pending" && (
-            <span className="font-mono text-[0.62rem] text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               verified {network.verified}
             </span>
           )}
         </div>
       </div>
 
-      <div className="grid min-w-0 gap-x-6 gap-y-1 font-mono text-[0.72rem] sm:grid-cols-2">
+      <div className="grid min-w-0 gap-x-6 gap-y-1 font-mono text-[0.8125rem] sm:grid-cols-2">
         <div className="min-w-0">
           <span className="text-muted-foreground">portal </span>
           <PortalLink value={network.portal} />
@@ -156,10 +159,20 @@ function NetworkCard({ network }: { network: Network }) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full min-w-[480px] text-left text-[0.74rem]">
+      {single ? (
+        <p className="text-sm">
+          <span className="text-muted-foreground">Location </span>
+          {single.city}, {single.state}
+          {single.country && single.country !== "US" ? ` (${single.country})` : ""}
+          {single.phase ? ` · ${single.phase}` : ""}
+          {single.hub ? <span className="text-muted-foreground"> · hub {single.hub}</span> : null}
+        </p>
+      ) : (
+      <details className="rounded-lg border p-3">
+        <summary>Locations ({network.sites.length})</summary>
+        <table className="w-full table-fixed text-left text-[0.8125rem]">
           <thead>
-            <tr className="border-b bg-muted/40 font-mono text-[0.6rem] uppercase tracking-wide text-muted-foreground">
+            <tr className="border-b bg-muted/40 text-sm font-medium text-muted-foreground">
               <th className="px-3 py-1.5 font-medium">Site</th>
               <th className="px-3 py-1.5 font-medium">Hub</th>
               <th className="px-3 py-1.5 font-medium">Portal</th>
@@ -173,7 +186,7 @@ function NetworkCard({ network }: { network: Network }) {
                   {site.city}, {site.state}
                   {site.country && site.country !== "US" ? ` (${site.country})` : ""}
                   {site.phase && (
-                    <div className="font-mono text-[0.62rem] text-muted-foreground">
+                    <div className="text-sm text-muted-foreground">
                       {site.phase}
                     </div>
                   )}
@@ -191,10 +204,11 @@ function NetworkCard({ network }: { network: Network }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </details>
+      )}
 
       {network.notes && (
-        <p className="text-[0.78rem] text-muted-foreground">{network.notes}</p>
+        <p className="text-[0.8125rem] text-muted-foreground">{network.notes}</p>
       )}
     </div>
   );
@@ -209,16 +223,16 @@ function DiscoveredNetworkCard({ network }: { network: DiscoveredNetwork }) {
     <div className="space-y-2 rounded-xl border border-dashed bg-muted/20 p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="font-medium text-muted-foreground">{network.name}</h3>
-        <span className="rounded border border-sky-600/30 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[0.6rem] uppercase tracking-wide text-sky-700 dark:text-sky-400">
+        <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 font-mono text-[0.8125rem] uppercase tracking-wide text-primary">
           discovered — not yet verified
         </span>
       </div>
-      <p className="font-mono text-[0.72rem] text-muted-foreground">
+      <p className="text-sm text-muted-foreground">
         {network.sites
           .map((s) => `${s.city}, ${s.state}${s.country && s.country !== "US" ? ` (${s.country})` : ""}`)
           .join(" · ")}
       </p>
-      <p className="text-[0.74rem] text-muted-foreground">
+      <p className="text-[0.8125rem] text-muted-foreground">
         Found via{" "}
         {isSafeHttpUrl(network.source_url) ? (
           <a
@@ -397,30 +411,16 @@ export default function NetworksPage() {
   const callScript = loadCallScript();
 
   return (
-    <div className="min-h-screen space-y-8 p-6 pb-20 sm:p-10">
-      <header className="mx-auto max-w-[1100px] space-y-2">
-        <Link
-          href="/"
-          className="font-mono text-[0.68rem] text-muted-foreground underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground"
-        >
-          &larr; back to the ranked tracker
-        </Link>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          National network directory
-        </h1>
-        <p className="max-w-[70ch] text-sm text-muted-foreground">
-          Every paid Phase-1 / healthy-volunteer CRO network this tool tracks —
-          sites, portal links, and phone numbers — rendered straight from{" "}
-          <code className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]">
-            data/networks.json
-          </code>
-          . Pay is always &ldquo;up to&rdquo;; payout timing and exact nights
-          are almost never posted online — that&apos;s what the call script
-          below is for.
-        </p>
+    <main className="shell tracker directory space-y-6">
+      <header className="space-y-2">
+        <h1>Network directory</h1>
+        <p className="text-muted-foreground">Contact a site to confirm enrollment, payment dates and required stays.</p>
       </header>
-
-      <div className={cn("mx-auto grid max-w-[1100px] gap-4")}>
+      <details className="rounded-xl border bg-card p-5">
+        <summary className="font-semibold">Screening call script</summary>
+        <div className="mt-4 space-y-3">{renderCallScript(callScript)}</div>
+      </details>
+      <div className="grid gap-4 lg:grid-cols-2">
         {NETWORKS.map((network) => (
           <NetworkCard key={network.name} network={network} />
         ))}
@@ -471,12 +471,6 @@ export default function NetworksPage() {
         .
       </p>
 
-      <section className="mx-auto max-w-[1100px] space-y-3 rounded-xl border bg-card p-5">
-        <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Screening call script
-        </h2>
-        <div className="space-y-3">{renderCallScript(callScript)}</div>
-      </section>
-    </div>
+    </main>
   );
 }

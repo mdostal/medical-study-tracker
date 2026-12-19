@@ -51,7 +51,7 @@ export function CorrectionForm({
     setSubmitting(true);
     setResult(null);
     try {
-      const res = await fetch("/api/submit-correction", {
+      const res = await fetch("/study-tracker/api/submit-correction", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -79,16 +79,16 @@ export function CorrectionForm({
   return (
     <div className="space-y-3 rounded-lg border border-dashed bg-muted/30 p-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-mono text-[0.68rem] font-semibold uppercase tracking-wide text-muted-foreground">
+        <h3 className="text-sm font-semibold text-muted-foreground">
           Report a correction -- {studyId}
         </h3>
-        <Button variant="ghost" size="xs" onClick={onClose} className="font-mono text-[0.62rem]">
+        <Button variant="ghost" size="xs" onClick={onClose} className="text-sm">
           close
         </Button>
       </div>
 
-      <p className="text-[0.7rem] text-muted-foreground">
-        No login needed. This creates a public GitHub issue -- nobody manually reviews it. Once{" "}
+      <p className="text-[0.8125rem] text-muted-foreground">
+        This posts a public GitHub issue. Leave out names, contact details and health information. Once{" "}
         <b className="text-foreground">2 or more people independently report the same value</b> it locks
         in as &quot;community-confirmed&quot; here. Conflicting reports are shown as &quot;disputed&quot;
         -- every value, never silently picked.
@@ -96,7 +96,7 @@ export function CorrectionForm({
 
       <div className="flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">
-          <Label htmlFor={`field-${studyId}`} className="font-mono text-[0.58rem] uppercase tracking-wide text-muted-foreground">
+          <Label htmlFor={`field-${studyId}`} className="text-sm font-medium text-muted-foreground">
             Field
           </Label>
           <select
@@ -107,7 +107,7 @@ export function CorrectionForm({
               setValue("");
               setResult(null);
             }}
-            className="h-8 rounded-lg border border-input bg-transparent px-2 py-1 font-mono text-[0.7rem]"
+            className="h-8 rounded-lg border border-input bg-transparent px-2 py-1 font-mono text-[0.8125rem]"
           >
             {CORRECTION_FIELDS.map((f) => (
               <option key={f.id} value={f.id}>
@@ -118,7 +118,7 @@ export function CorrectionForm({
         </div>
 
         <div className="flex flex-col gap-1">
-          <Label htmlFor={`value-${studyId}`} className="font-mono text-[0.58rem] uppercase tracking-wide text-muted-foreground">
+          <Label htmlFor={`value-${studyId}`} className="text-sm font-medium text-muted-foreground">
             Actual value
           </Label>
           <Input
@@ -130,28 +130,28 @@ export function CorrectionForm({
           />
         </div>
 
-        <div className="flex min-w-[220px] flex-1 flex-col gap-1">
-          <Label htmlFor={`note-${studyId}`} className="font-mono text-[0.58rem] uppercase tracking-wide text-muted-foreground">
+        <div className="flex min-w-[min(100%,200px)] flex-1 flex-col gap-1">
+          <Label htmlFor={`note-${studyId}`} className="text-sm font-medium text-muted-foreground">
             Note (optional)
           </Label>
           <Input
             id={`note-${studyId}`}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="e.g. confirmed on my screening call, Aug 2026"
-            className="font-mono text-[0.7rem]"
+            placeholder="e.g. Updated listing"
+            className="text-sm"
             maxLength={500}
           />
         </div>
 
-        <Button size="sm" onClick={submit} disabled={!canSubmit} className="font-mono text-[0.68rem]">
+        <Button size="sm" onClick={submit} disabled={!canSubmit} className="text-sm">
           {submitting ? "submitting…" : "submit correction"}
         </Button>
       </div>
 
-      <p className="text-[0.65rem] text-muted-foreground">{fieldDef.helpText}</p>
+      <p className="text-[0.8125rem] text-muted-foreground">{fieldDef.helpText}</p>
       {showInvalid && (
-        <p className="text-[0.68rem] text-red-600 dark:text-red-400">
+        <p className="text-[0.8125rem] text-destructive">
           {field === "bmi_range"
             ? 'That doesn\'t look like a range -- try e.g. "18-30".'
             : field === "bmi_min" || field === "bmi_max"
@@ -174,8 +174,8 @@ export function CorrectionForm({
         <p
           className={
             result.ok
-              ? "text-[0.7rem] text-emerald-700 dark:text-emerald-400"
-              : "text-[0.7rem] text-red-600 dark:text-red-400"
+              ? "text-[0.8125rem] text-primary"
+              : "text-[0.8125rem] text-destructive"
           }
         >
           {result.message}

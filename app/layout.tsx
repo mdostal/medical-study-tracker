@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";
 import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 
-const geistSans = Geist({
+const geistSans = localFont({
+  src: "./fonts/geist.woff2",
   variable: "--font-geist-sans",
-  subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
+const geistMono = localFont({
+  src: "./fonts/geist-mono.woff2",
   variable: "--font-geist-mono",
-  subsets: ["latin"],
 });
 
 // Absolute URLs throughout (not metadataBase + relative paths) -- this app
@@ -28,6 +28,13 @@ const DESCRIPTION =
   "Ranks paid clinical-trial studies by net cash kept, cash velocity, and downtime.";
 
 export const metadata: Metadata = {
+  icons: {
+    icon: [
+      { url: "/study-tracker/mark.svg", type: "image/svg+xml" },
+      { url: "/study-tracker/icon-32.png", sizes: "32x32" },
+      { url: "/study-tracker/icon-192.png", sizes: "192x192" },
+    ],
+  },
   title: TITLE,
   description: DESCRIPTION,
   openGraph: {
@@ -41,7 +48,7 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og-image.png`,
         width: 1440,
         height: 1024,
-        alt: "Medical Study Tracker ranked table showing real paid clinical-trial studies sorted by net cash kept, cash velocity, and downtime rate",
+        alt: "Medical Study Tracker ranked table showing fictional paid clinical-trial studies sorted by net cash kept, cash velocity, and downtime rate",
       },
     ],
   },
@@ -64,8 +71,9 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <a className="skip" href="#content">Skip to content</a>
           <SiteNav />
-          {children}
+          <div id="content" tabIndex={-1}>{children}</div>
           <SiteFooter />
         </ThemeProvider>
       </body>
