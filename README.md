@@ -7,6 +7,10 @@ It exists because the headline number lies. A $30k study that pays out over 6 mo
 cash than a $15k study that settles at the end of one month. A $22k study in a city where you have no
 childcare can net less than a $6.6k study a friend lives 20 minutes from. This tool does that math.
 
+**Docs:** [mdostal.github.io/medical-study-tracker/guide](https://mdostal.github.io/medical-study-tracker/guide/) (scoring,
+data sources, the screening call script, and the design/process story) · **App:**
+[tools.mdostal.com/study-tracker](https://tools.mdostal.com/study-tracker)
+
 ## Why this is different from every "find a study" site
 
 Those sites sort by gross pay and hide the eligibility gate until you've wasted a screening trip.
@@ -74,8 +78,11 @@ prototype/
   (also `docs/mark.svg`), with 32/192 px PNG icons and an apple-touch icon.
 - `node scripts/brand-css.mjs` regenerates `app/brand.css` and `docs/brand.css` from `brand/tokens.json`;
   `app/globals.css` and `docs/site.css` read those variables.
-- `docs/` is the GitHub Pages project site (`docs/index.html`, static, no build step). Preview it with
-  `python3 -m http.server --directory docs`. Pages must be enabled by a repo admin (source: `main`, folder `/docs`).
+- `docs/` is the GitHub Pages project site: the static landing page (`docs/index.html`) at the root and the
+  [docs](https://mdostal.github.io/medical-study-tracker/guide/) under `/guide/`, built from `docs/*.md` and
+  `docs/process/` with mkdocs-material (`mkdocs.yml`). `.github/workflows/docs.yml` rebuilds and redeploys both on
+  every push to `main` that touches them (Pages source: GitHub Actions). Preview the docs with
+  `pip install -r requirements-docs.txt && mkdocs serve`, the landing page with `python3 -m http.server --directory docs`.
 
 ## Ground rule for data (learned the hard way)
 

@@ -38,3 +38,6 @@ coverage/
 # unpredictably. Never re-track any part of .pHive/ in this repo.
 .pHive/
 .env*
+
+# mkdocs build output (docs site, see mkdocs.yml)
+_site/

@@ -1,0 +1,92 @@
+# Docs site: mkdocs-material, built by .github/workflows/docs.yml and published
+# at https://mdostal.github.io/medical-study-tracker/guide/ next to the static
+# landing page (docs/index.html). The landing page and its assets live in the
+# same docs/ folder, so they are excluded from the mkdocs build below and copied
+# to the site root by the workflow instead.
+site_name: Medical Study Tracker docs
+site_description: How the study rankings work, where the data comes from, and how the project was designed.
+site_url: https://mdostal.github.io/medical-study-tracker/guide/
+repo_url: https://github.com/mdostal/medical-study-tracker
+repo_name: mdostal/medical-study-tracker
+edit_uri: edit/main/docs/
+copyright: MIT licensed · Not medical or financial advice
+
+docs_dir: docs
+site_dir: _site/guide
+
+exclude_docs: |
+  /index.html
+  /404.html
+  /*.js
+  /site.css
+  /motion*.css
+  /geist-LICENSE.txt
+  /shot-*.webp
+  /og.jpg
+
+theme:
+  name: material
+  logo: mark.svg
+  favicon: mark.svg
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - content.action.edit
+    - search.highlight
+
+extra_css:
+  - brand.css
+  - stylesheets/docs-brand.css
+
+extra:
+  homepage: https://mdostal.github.io/medical-study-tracker/
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/mdostal/medical-study-tracker
+    - icon: material/open-in-new
+      link: https://tools.mdostal.com/study-tracker
+      name: Open the tracker
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+
+nav:
+  - Home: README.md
+  - Using the tracker:
+      - How scoring works: SCORING.md
+      - Screening call script: SCREENING-CALL-SCRIPT.md
+      - Application tracking: APPLICATION-TRACKING.md
+  - Data:
+      - Data sources: DATA-SOURCES.md
+      - Data integrity: DATA-INTEGRITY.md
+  - Process / Design:
+      - process/index.md
+      - Decision log: process/decisions.md
+      - Timeline: process/timeline.md
+      - Product requirements: REQUIREMENTS.md
